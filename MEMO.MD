@@ -33,3 +33,13 @@ Restart-Service Memurai
 # https://rhel.pkgs.org/8/raven-modular-x86_64/redis-7.0.5-1.el8.x86_64.rpm.html
 pip install redis,celery
 ```
+
+
+# GITにライブラリを追加
+```
+git lfs install
+
+git lfs track "*.whl"
+git lfs track "*.tar.gz"
+git lfs track "*.zip"
+```

@@ -66,4 +66,4 @@ Thumbs.db
 instance/
 migrations/
 assets/lib
-assets/wheel
+# assets/wheel
