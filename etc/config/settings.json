@@ -1,0 +1,23 @@
+{
+    "env":"develop",
+    "web":{
+        "config":{
+            "SECRET_KEY":"xxxxxxxx",
+            "JSON_AS_ASCII":false,
+            "SQLALCHEMY_TRACK_MODIFICATIONS":false,
+            "SQLALCHEMY_ECHO": false,
+            "SQLALCHEMY_DATABASE_URI":"postgresql+psycopg2://postgres:postgres@127.0.0.1:5432/ap",
+            "SQLALCHEMY_BINDS":{
+                "client":"sqlite:///client.db",
+                "server":"sqlite:///server.db"
+            }
+        },
+        "host":"127.0.0.1",
+        "port":55555,
+        "async_mode":"gevent"
+    },
+    "db":{
+        "client":"sqlite:///client.db",
+        "server":"sqlite:///server.db"
+    }
+}
