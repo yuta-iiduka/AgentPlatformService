@@ -1,0 +1,88 @@
+# 標準ライブラリのインポート
+
+# 外部ライブラリのインポート
+
+# 自製ライブラリのインポート
+from src.common.file     import *
+from src.common.util     import *
+from src.common.template import TemplateFile
+from src.init.mcp import *
+
+TEMP_PATH   = "assets/templates"
+BP_TEMPLATE = "mcp.txt"
+
+mcp = MCPServer("Managing a Dynamic MCP")
+temp = TemplateFile(TEMP_PATH)
+default = {
+    "outline":"",
+    "functions":{},
+    "import_default_library":"",
+    "import_extends_library":"",
+}
+context = ddd({**default})
+
+@mcp.instance.tool
+def import_default_library(import_script: str) -> str:
+    """目的のMCPサーバに必要な標準ライブラリのインポートを定義する。"""
+    try:
+        context.import_default_library = import_script
+    except Exception as e:
+        print(e)
+
+    return temp.draw(BP_TEMPLATE, context)
+
+@mcp.instance.tool
+def import_extends_library(import_script: str) -> str:
+    """目的のMCPサーバに必要な外部ライブラリのインポートを定義する。"""
+    try:
+        context.import_extends_library = import_script
+    except Exception as e:
+        print(e)
+    return temp.draw(BP_TEMPLATE, context)
+
+
+@mcp.instance.tool
+def outline(description: str) -> str:
+    """MCPサーバの用途概要を初期化する。"""
+    try:
+        context.outline = description
+    except Exception as e:
+        print(e)
+
+    return temp.draw(BP_TEMPLATE, context)
+
+@mcp.instance.tool
+def define_values(values: str) -> str:
+    """MCPサーバで必要なグローバル変数や定数を定義する。複数ある場合は改行しておく。"""
+    try:
+        context.global_values = values
+    except Exception as e:
+        print(e)
+
+    return temp.draw(BP_TEMPLATE, context)
+
+@mcp.instance.tool
+def define_function(name:str, func: str) -> str:
+    """MCPサーバの関数を定義する。@mcp.toolなどのデコレータは不要。"""
+    try:
+        context.functions[name] = func
+    except Exception as e:
+        print(e)
+    return temp.draw(BP_TEMPLATE, context)
+
+@mcp.instance.tool
+def save(save_file_name: str="sample_mcp") -> bool:
+    """MCPサーバのPythonスクリプトの完成版をファイルとして保存する。引数のファイル名に「.py」は含めない。"""
+    try:
+        global context
+        temp.draw(BP_TEMPLATE, context)
+        temp.save(f"src/mcp/{save_file_name}.py")
+        # コンテキストの初期化
+        context = ddd({**default})
+        return True
+    except Exception as e:
+        print(e)
+        return False
+
+if __name__ == "__main__":
+    mcp.run()

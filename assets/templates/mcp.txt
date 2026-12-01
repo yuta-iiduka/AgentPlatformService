@@ -1,0 +1,25 @@
+# 標準ライブラリ
+{{ import_default_library }}
+# 外部ライブラリ
+{{ import_extends_library }}
+
+# 自製モジュール
+from src.common.util import *
+from src.common.file import *
+from src.init.mcp import *
+
+# MCP Server （FastMCPベースのオブジェクト）
+mcp = MCPServer("{{outline or '未定義の場合はoutline()で初期化が必要'}}")
+
+# MCP Value (特に必要なければ何も定義しなくてよい)
+{{ global_values }}
+
+# MCP Server Tools
+{% for name,func in functions.items() %}
+@mcp.instance.tool
+{{ func }}
+{% endfor %}
+
+
+if __name__ == "__main__":
+    mcp.run()

@@ -13,7 +13,7 @@ from src.common.file import *
 class MCPServer:
 
     cnt = 0
-    default = ddd({"port":9000,"host":"127.0.0.1"})
+    default = ddd({"port":60000,"host":"127.0.0.1"})
 
     def __init__(self, outline:str="MCP", transport:str="streamable-http", host:str="127.0.0.1", port:int=None):
         self.id        = MCPServer.cnt
@@ -32,13 +32,21 @@ class MCPServer:
             port=self.port
         )
 
-
 class MCPClient:
 
-    def __init__(self, mcp_url:str="http://127.0.0.1:8000/mcp", model="qwen3"):
-        self.url    = mcp_url
-        self.model  = model
-        self.ollama = AsyncClient()
+    OLLAMA_HOST = "http://127.0.0.1:11434"
+    RETRY       = 10
+
+    def __init__(self, mcp_url:str="http://127.0.0.1:60000/mcp", model="qwen3:8b" ): #"gpt-oss:latest"
+        self.url      = mcp_url
+        self.model    = model
+        self.ollama   = AsyncClient(self.OLLAMA_HOST)
+        self.question = "１２ + ３４ * ４９ を計算してください"
+        self.result   = []
+
+    def ask(self, question="1 + 1 を計算してください"):
+        self.question = question
+        return self
 
     async def run(self):
         async with Client(self.url) as mcp:
@@ -58,10 +66,10 @@ class MCPClient:
                 print("tool",tool.name)
 
             messages = [
-                {"role": "user", "content": "1 + 1 を計算してください"}
+                {"role": "user", "content": self.question}
             ]
 
-            for _ in range(5):
+            for _ in range(self.RETRY):
                 response = await self.ollama.chat(
                     model=self.model,
                     messages=messages,
@@ -88,17 +96,10 @@ class MCPClient:
                     print("Arguments:", arguments)
 
                     # MCPサーバーに処理を依頼
-                    result = await mcp.call_tool(
-                        tool_name,
-                        arguments
-                    )
+                    result = await mcp.call_tool(tool_name, arguments)
 
                     # MCPの戻り値を文字列に変換
-                    output = "\n".join(
-                        item.text
-                        for item in result.content
-                        if hasattr(item, "text")
-                    )
+                    output = "\n".join( item.text for item in result.content if hasattr(item, "text"))
 
                     if result.is_error:
                         output = "MCP Error: " + output
@@ -115,6 +116,21 @@ class MCPClient:
             else:
                 print("Tool call limit reached")
 
+            self.result = messages
+
 
 if __name__ == "__main__":
-    pass
+
+    sysargs = SysArgs("MCP Controller")
+    sysargs.add_argument("mode", help="mode")
+    result = sysargs.parse()
+    if result.mode == "server":
+        from src.mcp.dynamic import mcp
+        mcps = mcp
+        mcps.run()
+
+    elif result.mode == "client":
+        import asyncio
+        mcpc = MCPClient("http://127.0.0.1:60000/mcp")
+        mcpc.ask("テキストファイルのCRUD機能を提供するMCPサーバを作ってファイルとして保存してください。")
+        asyncio.run(mcpc.run())
