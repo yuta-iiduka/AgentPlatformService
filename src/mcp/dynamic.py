@@ -12,6 +12,7 @@ TEMP_PATH   = "assets/templates"
 BP_TEMPLATE = "mcp.txt"
 
 mcp = MCPServer("Managing a Dynamic MCP")
+mcp.genre = "mcp-dynamic-manager"
 temp = TemplateFile(TEMP_PATH)
 default = {
     "outline":"",

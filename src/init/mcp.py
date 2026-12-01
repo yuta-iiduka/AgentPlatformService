@@ -1,9 +1,10 @@
 # 標準ライブラリ
-import functools, importlib
+import os, importlib, subprocess, multiprocessing
 
 # 外部ライブラリ
 from fastmcp import FastMCP, Client
 from ollama  import AsyncClient
+import gevent
 
 # 自製モジュール
 from src.common.util import *
@@ -14,6 +15,7 @@ class MCPServer:
 
     cnt = 0
     default = ddd({"port":60000,"host":"127.0.0.1"})
+    
 
     def __init__(self, outline:str="MCP", transport:str="streamable-http", host:str="127.0.0.1", port:int=None):
         self.id        = MCPServer.cnt
@@ -22,20 +24,50 @@ class MCPServer:
         self.port      = port if port is not None else MCPServer.default.port + self.id
         self.outline   = outline
         self.instance  = FastMCP(outline)
+        self.genre     = "mcp-server"
+        self.pid_file  = TextData(f"etc/pid/mcp{self.id}.pid",first_read=False)
 
         MCPServer.cnt += 1
 
     def run(self):
+        self.pid_file.data = str(os.getpid())
+        self.pid_file.write()
         self.instance.run(
             transport=self.transport,
             host=self.host,
             port=self.port
         )
 
+    def stop(self):
+        os.kill(int(self.pid_file.data))
+        self.pid_file.delete()
+
+    @classmethod
+    def load(cls, mcp_dir_path:str="src/mcp"):
+        servers = {}
+        dd = DirData(dir_path=mcp_dir_path)
+        for m in dd.files.keys():
+            if ".py" in m and "__" not in m:
+                module = importlib.import_module(m.replace("/",".").replace(".py",""))
+                if hasattr(module,"mcp"):
+                    servers[module.mcp.id] = module.mcp
+
+        return servers
+
+    @classmethod
+    def config(cls, mcp_dir_path:str="src/mcp"):
+        servers = cls.load(mcp_dir_path)
+        conf = ddd({"mcpServers":{}})
+        for id, mcp in servers.items():
+            conf.mcpServers[mcp.genre] = {"url":f"http://{mcp.host}:{mcp.port}/mcp"}
+
+        return conf.to_dict()
+
+
 class MCPClient:
 
     OLLAMA_HOST = "http://127.0.0.1:11434"
-    RETRY       = 10
+    RETRY       = 20
 
     def __init__(self, mcp_url:str="http://127.0.0.1:60000/mcp", model="qwen3:8b" ): #"gpt-oss:latest"
         self.url      = mcp_url
@@ -43,13 +75,14 @@ class MCPClient:
         self.ollama   = AsyncClient(self.OLLAMA_HOST)
         self.question = "１２ + ３４ * ４９ を計算してください"
         self.result   = []
+        self.config   = None
 
     def ask(self, question="1 + 1 を計算してください"):
         self.question = question
         return self
 
     async def run(self):
-        async with Client(self.url) as mcp:
+        async with Client(self.config or self.url) as mcp:
             print("MCP Server connected")
             # toolの初期化
             mcp_tools = await mcp.list_tools()
@@ -121,16 +154,32 @@ class MCPClient:
 
 if __name__ == "__main__":
 
+    import asyncio
     sysargs = SysArgs("MCP Controller")
     sysargs.add_argument("mode", help="mode")
+    sysargs.add_argument("genre", help="genre")
     result = sysargs.parse()
+    genre = result.genre
     if result.mode == "server":
-        from src.mcp.dynamic import mcp
-        mcps = mcp
-        mcps.run()
+        print("[INFO]","RUNNING MCP SERVER")
+        servers = MCPServer.load().values()
+        for mcp in servers:
+            if mcp.genre == genre:
+                mcp.run()
 
     elif result.mode == "client":
-        import asyncio
-        mcpc = MCPClient("http://127.0.0.1:60000/mcp")
-        mcpc.ask("テキストファイルのCRUD機能を提供するMCPサーバを作ってファイルとして保存してください。")
+        print("[INFO]","RUNNING MCP CLIENT")
+        conf = MCPServer.config()["mcpServers"]
+        mcpc = MCPClient(conf[genre]["url"] if conf.get(genre) else "http://127.0.0.1:60000/mcp")
+        if genre == "all":
+            mcpc.config = conf
+        mcpc.ask("新規作成でsample.jsonというJSONファイルを作成し、「32 * 43」の計算結果を書き込んでおいてください。")
         asyncio.run(mcpc.run())
+
+    elif result.mode == "info":
+        conf = MCPServer.config()
+        for name, info in conf["mcpServers"].items():
+            print(name, info["url"])
+        if conf.get(genre):
+            print("[INFO]",conf[genre],conf[genre]["url"])
+        
