@@ -53,7 +53,7 @@ def create_web():
     @app.route("/",methods=["GET"])
     @login_required
     def guest():
-        return home()
+        return redirect(url_for("home.home"))
     
     return web
 

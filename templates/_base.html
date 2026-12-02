@@ -25,7 +25,7 @@
 		<meta id="current_user_id" data-current_user_id="{{current_user.id}}">
 		{% endif %}
 
-		<title>AP:{% block title %}{% endblock %}</title>
+		<title>AP:{% block title %}{{title}}{% endblock %}</title>
 		
 		{% include "_css.html" %}
 		{% block css %}{% endblock %}

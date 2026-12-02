@@ -1,0 +1,46 @@
+.main{
+    display: flex !important;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    width: 100% !important;
+    height: 100%;
+}
+
+#hamburger-button{
+    cursor: pointer;
+    height: 100%;
+    width: 16px;
+
+}
+
+#content{
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    width: calc(100% - 16px);
+    padding: 0% !important;
+    margin: 0% !important;
+}
+
+.hamburger{
+    background-color: red;
+    max-width: 360px;
+}
+
+.main-content{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+#frame{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    max-width:  840px;
+    background-color: blue;
+}
