@@ -208,3 +208,11 @@ class Task(db.Model, BaseColumn):
     user_id    = db.Column(db.Integer)
     messages   = db.Column(JsonText(), nullable=False)
 
+class Chat(db.Model, BaseColumn):
+    __tablename__ = "chat"
+    __bind_key__  = "server"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    user_id    = db.Column(db.Integer)
+    messages   = db.Column(JsonText(), nullable=False)
+

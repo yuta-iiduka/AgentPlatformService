@@ -33,3 +33,13 @@ submit.addEventListener("click", async ()=>{
     target.content = response;
     submit.classList.remove("is-loading");
 });
+
+
+document.addEventListener("DOMContentLoaded",()=>{
+    ws.info = (data)=>{
+        if(data?.current_chat_id){
+            console.log("current_stream",data);
+            submit.dataset.id = data.current_chat_id;
+        }
+    }
+});
