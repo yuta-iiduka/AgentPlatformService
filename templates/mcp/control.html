@@ -1,0 +1,48 @@
+{% extends "_base.html" %}
+{% block css %}{% endblock %}
+
+{% block content %}
+    {% include "_tabs.html" %}
+    <div class="main">
+        <div id="content" class="columns">
+            <div class="column hamburger">
+                <div class="hamburger-item">
+                    
+                </div>
+            </div>
+            <div id="hamburger-button" class="hamburger-button" data-status="close"></div>
+            <div class="column main-content">
+                <div id="frame">
+                    <div class="frame-top">
+                        
+                    </div>
+                    <div class="frame-bottom">
+                        <div id="frame-bottom-head" class="frame-bottom-item">
+                            
+                        </div>
+                        <div id="frame-bottom-body" class="rame-bottom-item">
+                            
+                        </div>
+                        <div id="frame-bottom-body" class="frame-bottom-item">
+                            <textarea id="question" name="question" class="textarea" placeholder="どんなエージェントを構築しますか？"></textarea>
+                        </div>
+                        <div id="fram-bottom-foot" class="frame-bottom-item">
+                            <button type="button" id="submit" class="button primary small"
+                                hx-post="{{url_for('mcp.create')}}"
+                                hx-include="#question"
+                                hx-swap="innerText"
+                                hx-target="#result"
+                            >送信</button>
+                        </div>
+                        <div id="result" hidden></div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+
+{% endblock %}

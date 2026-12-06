@@ -58,10 +58,7 @@ def create_web():
     return web
 
 def get_app():
-    if WebServer._instance is not None:
-        return WebServer._instance.app
-    else:
-        return create_web().app
+    return create_web().app
 
 def create_celery():
     """ celeryを構築

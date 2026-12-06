@@ -18,14 +18,14 @@
     display: flex;
     flex-direction: row;
     height: 100%;
-    width: calc(100% - 16px);
+    width: 100%;
     padding: 0% !important;
     margin: 0% !important;
 }
 
 .hamburger{
-    background-color: red;
-    max-width: 360px;
+    background-color: #073642;
+    max-width: 240px;
 }
 
 .main-content{
@@ -33,14 +33,107 @@
     justify-content: center;
     align-items: center;
     width: 100%;
+    min-width: 320px;
 }
 
 #frame{
     display: flex;
+    flex-direction: column;
     justify-content: center;
-    align-items: center;
+    align-items: space-between;
     height: 100%;
     width: 100%;
     max-width:  840px;
-    background-color: blue;
+    background-color: #073642;
+    border-radius: 10px;
+}
+.frame-top{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height:70%;
+    padding:1em;
+    overflow: auto;
+}
+
+#chat-history{
+    overflow: auto;
+}
+
+.frame-top-item{
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.frame-top-head{
+    display: flex;
+    width: 100%;
+}
+
+.frame-top-body{
+    display: flex;
+    width: 100%;
+}
+
+.frame-top-foot{
+    display: flex;
+    width: 100%;
+}
+
+.frame-bottom{
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex-direction: column;
+    padding: 1em;
+    height:30%;
+    max-height: 180px;
+}
+
+.frame-bottom-item{
+    display: flex;
+    width: 100%;
+}
+
+#fram-bottom-head{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+#fram-bottom-body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#fram-bottom-foot{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+
+.chat-history{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+.chat-message{
+    display: flex;
+    width: 100%;
+}
+.chat-role{
+    display: flex;
+    height: 24px;
+    width: 100%;
+}
+
+div[data-role=user]{
+    display: flex;
+    background-color: #3ebe7c;
+    border: 1px solid white;
+    color:white;
 }

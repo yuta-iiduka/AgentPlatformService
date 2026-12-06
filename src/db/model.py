@@ -1,11 +1,13 @@
-from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import or_, and_, func
-from flask_login import UserMixin
-from werkzeug.security import generate_password_hash, check_password_hash
-
 # 標準ライブラリのインポート
 from functools import wraps
 import datetime, inspect, sys, json, ast, uuid, decimal, enum
+
+# 外部ライブラリ
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import or_, and_, func
+from sqlalchemy.types import TypeDecorator, Text
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
 
@@ -24,6 +26,20 @@ def transaction(func):
             raise e
     return wrapper
 
+class JsonText(TypeDecorator):
+    impl = Text
+    cache_ok = True
+    def process_bind_param(self, value, dialect):
+        """Python → SQLite"""
+        if value is None:
+            return None
+        return json.dumps(value, ensure_ascii=False)
+    
+    def process_result_value(self, value, dialect):
+        """SQLite → Python"""
+        if value is None: return None
+        return json.loads(value)
+    
 class Models():
     """ Modelの複数管理クラス
     ```
@@ -150,6 +166,9 @@ class BaseColumn(object):
 
         return result
 
+    def uuid(self):
+        return str(uuid.uuid4())
+
 class User(db.Model,UserMixin,BaseColumn):
     """ userテーブル
     """
@@ -180,4 +199,12 @@ class User(db.Model,UserMixin,BaseColumn):
 
     def is_duplicate_email(self):
         return User.query.filter_by(name=self.email).first() is not None
+
+class Task(db.Model, BaseColumn):
+    __tablename__ = "task"
+    __bind_key__  = "server"
+
+    id         = db.Column(db.String(120), default=BaseColumn.uuid, primary_key=True)
+    user_id    = db.Column(db.Integer)
+    messages   = db.Column(JsonText(), nullable=False)
 

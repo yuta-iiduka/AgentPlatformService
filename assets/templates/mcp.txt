@@ -1,3 +1,6 @@
+# MCP作成時のプロンプト
+# {{ prompt }}
+
 # 標準ライブラリ
 {{ import_default_library }}
 # 外部ライブラリ
@@ -10,6 +13,7 @@ from src.init.mcp import *
 
 # MCP Server （FastMCPベースのオブジェクト）
 mcp = MCPServer("{{outline or '未定義の場合はoutline()で初期化が必要'}}")
+mcp.genre = "{{ genre }}"
 
 # MCP Value (特に必要なければ何も定義しなくてよい)
 {{ global_values }}
@@ -19,7 +23,6 @@ mcp = MCPServer("{{outline or '未定義の場合はoutline()で初期化が必�
 @mcp.instance.tool
 {{ func }}
 {% endfor %}
-
 
 if __name__ == "__main__":
     mcp.run()

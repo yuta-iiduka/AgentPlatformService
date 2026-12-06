@@ -1,0 +1,112 @@
+.main{
+    display: flex !important;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    width: 100% !important;
+    height: 100%;
+}
+
+#hamburger-button{
+    cursor: pointer;
+    height: 100%;
+    width: 16px;
+
+}
+
+#content{
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    width: 100%;
+    padding: 0% !important;
+    margin: 0% !important;
+}
+
+.hamburger{
+    background-color: #073642;
+    max-width: 240px;
+}
+
+.main-content{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 320px;
+}
+
+#frame{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: space-between;
+    height: 100%;
+    width: 100%;
+    max-width:  840px;
+    background-color: #073642;
+    border-radius: 10px;
+}
+.frame-top{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height:70%;
+    padding:1em;
+    overflow: auto;
+}
+
+.frame-top-item{
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.frame-top-head{
+    display: flex;
+    width: 100%;
+}
+
+.frame-top-body{
+    display: flex;
+    width: 100%;
+}
+
+#fram-bottom-body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.frame-top-foot{
+    display: flex;
+    width: 100%;
+}
+
+.frame-bottom{
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex-direction: column;
+    padding: 1em;
+    height:30%;
+    max-height: 180px;
+}
+
+.frame-bottom-item{
+    display: flex;
+    width: 100%;
+}
+
+#fram-bottom-head{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+#fram-bottom-foot{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}

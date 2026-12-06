@@ -74,3 +74,5 @@ def connect(data):
     print(current_user.email, current_user.id, "is connect.")
     join_room(f"private-{current_user.id}")
     join_room("public")
+    web.socketio.emit("info", {"message":"join public room"},  to="public")
+    web.socketio.emit("info", {"message":"join private room"}, to=f"private-{current_user.id}")

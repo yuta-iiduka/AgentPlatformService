@@ -34,7 +34,6 @@ Restart-Service Memurai
 pip install redis,celery
 ```
 
-
 # GITにライブラリを追加
 ```
 git lfs install

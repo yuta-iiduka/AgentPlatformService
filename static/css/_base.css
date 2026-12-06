@@ -121,22 +121,47 @@ body{
 }
 
 
+/* humburger menu */
 .hamburger{
     display: block;
+    position: sticky;
+    z-index: 1;
     width: 100%;
+    max-width: 360px;
+    min-width: 240px;
+    border-radius: 0px 10px 10px 0px;
 }
 .hamburger-button{
     display: none;
+    position: relative;
+    width: 16px;
+    border-radius: 0px 10px 10px 0px;
+    background-color: #2aa198;
+    border: 1px solid #073642;
 }
-#hamburger-button.open::before{
+.hamburger-button:hover{
+    background-color: #177a75;
+}
+
+.hamburger-button[data-status=open]::before{
     content:"<";
 }
 
-#hamburger-button.close::before{
+.hamburger-button[data-status=close]::before{
     content:">";
 }
+.hamburger[data-status=open]{
+    display: block;
+    height: 100%;
+}
+.hamburger-item{
+    width: 100%;
+    font-size: small;
+}
+
 @media screen and (max-width: 1023px) {
     .hamburger{
+        border-radius: 0px 0px 0px 0px;
         width:50%;
     }
     .hamburger-button{

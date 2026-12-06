@@ -67,3 +67,4 @@ instance/
 migrations/
 assets/lib
 # assets/wheel
+__trashbox__

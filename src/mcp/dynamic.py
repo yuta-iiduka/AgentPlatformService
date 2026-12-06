@@ -15,12 +15,23 @@ mcp = MCPServer("Managing a Dynamic MCP")
 mcp.genre = "mcp-dynamic-manager"
 temp = TemplateFile(TEMP_PATH)
 default = {
+    "prompt":"",
     "outline":"",
+    "genre":"",
     "functions":{},
     "import_default_library":"",
     "import_extends_library":"",
 }
 context = ddd({**default})
+
+@mcp.instance.tool
+def prompt(desciption:str="") -> str:
+    """ユーザが作成するさいに入力したプロンプトを定義する。"""
+    try:
+        context.prompt = desciption
+    except Exception as e:
+        print(e)
+    return temp.draw(BP_TEMPLATE, context)
 
 @mcp.instance.tool
 def import_default_library(import_script: str) -> str:
@@ -29,7 +40,6 @@ def import_default_library(import_script: str) -> str:
         context.import_default_library = import_script
     except Exception as e:
         print(e)
-
     return temp.draw(BP_TEMPLATE, context)
 
 @mcp.instance.tool
@@ -41,12 +51,21 @@ def import_extends_library(import_script: str) -> str:
         print(e)
     return temp.draw(BP_TEMPLATE, context)
 
-
 @mcp.instance.tool
 def outline(description: str) -> str:
     """MCPサーバの用途概要を初期化する。"""
     try:
         context.outline = description
+    except Exception as e:
+        print(e)
+
+    return temp.draw(BP_TEMPLATE, context)
+
+@mcp.instance.tool
+def genre(description: str) -> str:
+    """目的のMCPサーバのジャンルやカテゴリを英語で初期化する。単語が複数ある場合は「-」で連結する。"""
+    try:
+        context.genre = description
     except Exception as e:
         print(e)
 
@@ -64,7 +83,7 @@ def define_values(values: str) -> str:
 
 @mcp.instance.tool
 def define_function(name:str, func: str) -> str:
-    """MCPサーバの関数を定義する。@mcp.toolなどのデコレータは不要。"""
+    """MCPサーバの関数を定義する。docstringで関数の説明を記載する。@mcp.toolなどのデコレータは不要。"""
     try:
         context.functions[name] = func
     except Exception as e:

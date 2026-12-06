@@ -1,10 +1,9 @@
 # 標準ライブラリ
-import os, importlib, subprocess, multiprocessing
+import os, importlib, asyncio
 
 # 外部ライブラリ
 from fastmcp import FastMCP, Client
 from ollama  import AsyncClient
-import gevent
 
 # 自製モジュール
 from src.common.util import *
@@ -67,7 +66,7 @@ class MCPServer:
 class MCPClient:
 
     OLLAMA_HOST = "http://127.0.0.1:11434"
-    RETRY       = 20
+    RETRY       = 30
 
     def __init__(self, mcp_url:str="http://127.0.0.1:60000/mcp", model="qwen3:8b" ): #"gpt-oss:latest"
         self.url      = mcp_url
@@ -81,7 +80,10 @@ class MCPClient:
         self.question = question
         return self
 
-    async def run(self):
+    def run(self,stream:bool=False):
+        return asyncio.run(self.async_run(stream=stream))
+
+    async def async_run(self,stream:bool=False):
         async with Client(self.config or self.url) as mcp:
             print("MCP Server connected")
             # toolの初期化
@@ -106,11 +108,12 @@ class MCPClient:
                 response = await self.ollama.chat(
                     model=self.model,
                     messages=messages,
-                    tools=ollama_tools
+                    tools=ollama_tools,
+                    stream=stream,
                 )
 
                 # LLMの応答を会話履歴に追加
-                messages.append(response.message)
+                messages.append(response.message.model_dump())
 
                 tool_calls = response.message.tool_calls or []
 
@@ -150,14 +153,22 @@ class MCPClient:
                 print("Tool call limit reached")
 
             self.result = messages
+        return self.result
 
+def question(ask:str="何ができますか?"):
+    conf = MCPServer.config()["mcpServers"]
+    mcpc = MCPClient()
+    mcpc.config = conf
+    print(ask)
+    mcpc.ask(ask)
+    return mcpc.run()
 
 if __name__ == "__main__":
 
-    import asyncio
     sysargs = SysArgs("MCP Controller")
-    sysargs.add_argument("mode", help="mode")
-    sysargs.add_argument("genre", help="genre")
+    sysargs.add_option("-m","--mode", help="mode")
+    sysargs.add_option("-g","--genre", help="genre")
+    sysargs.add_option("-q","--question", help="question")
     result = sysargs.parse()
     genre = result.genre
     if result.mode == "server":
@@ -173,8 +184,9 @@ if __name__ == "__main__":
         mcpc = MCPClient(conf[genre]["url"] if conf.get(genre) else "http://127.0.0.1:60000/mcp")
         if genre == "all":
             mcpc.config = conf
-        mcpc.ask("新規作成でsample.jsonというJSONファイルを作成し、「32 * 43」の計算結果を書き込んでおいてください。")
-        asyncio.run(mcpc.run())
+        print(result.question)
+        mcpc.ask(result.question or "何ができますか？")
+        mcpc.run()
 
     elif result.mode == "info":
         conf = MCPServer.config()

@@ -115,6 +115,7 @@ async function show_confirm(message, callback=null){
 
 let htmxm  = null;
 let socket = null;
+let ws     = null;
 document.addEventListener("DOMContentLoaded", ()=>{
     // ヘッダー・フッターの表示・非表示
     frame = url_param("frame");
@@ -127,6 +128,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
 
     // SocketIOの初期化
     socket = io(window.location.origin,{auth:{user_id:current_user_id}});
+    ws = new WS(socket,current_user_id);
 
     // HTMXの初期化
     htmxm = new HTMXManager(htmx);

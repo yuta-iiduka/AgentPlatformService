@@ -52,5 +52,6 @@
 		</div>
 		{% include "_script.html" %}
 		{% block script %}{% endblock %}
+		<script src="{{url_for('static',filename='js/'+'/'.join(request.endpoint.split('.'))+'.js')}}"></script>
 	</body>
 </html>
