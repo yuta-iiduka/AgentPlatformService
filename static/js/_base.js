@@ -5,7 +5,10 @@ const foot = document.querySelector(".foot");
 const endpoints = document.querySelector("meta[name=endpoints]").dataset;
 const wsevents  = document.querySelector("meta[name=wsevents]").dataset;
 const flash = document.querySelector(".flash");
-const current_user_id = document.querySelector("#current_user_id")?.dataset.current_user_id;
+const current_user       = document.querySelector("#current_user_id");
+const current_user_id    = current_user?.dataset.current_user_id;
+const current_user_name  = current_user?.dataset.current_user_name;
+const current_user_email = current_user?.dataset.current_user_email;
 
 // ハンバーガーメニューの初期化
 document.addEventListener('DOMContentLoaded', () => {

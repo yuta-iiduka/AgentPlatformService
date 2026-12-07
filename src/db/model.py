@@ -207,6 +207,7 @@ class Task(db.Model, BaseColumn):
     id         = db.Column(db.String(120), default=BaseColumn.uuid, primary_key=True)
     user_id    = db.Column(db.Integer)
     messages   = db.Column(JsonText(), nullable=False)
+    name       = db.Column(db.String(256), default="")
 
 class Chat(db.Model, BaseColumn):
     __tablename__ = "chat"
@@ -215,4 +216,5 @@ class Chat(db.Model, BaseColumn):
     id         = db.Column(db.Integer, primary_key=True)
     user_id    = db.Column(db.Integer)
     messages   = db.Column(JsonText(), nullable=False)
+    name       = db.Column(db.String(256), default="")
 

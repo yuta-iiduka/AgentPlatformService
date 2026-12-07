@@ -22,7 +22,7 @@
 			{% endfor %}
 		/>
 		{% if current_user.is_authenticated == true %}
-		<meta id="current_user_id" data-current_user_id="{{current_user.id}}">
+		<meta id="current_user_id" data-current_user_id="{{current_user.id}}" data-current_user_email="{{current_user.email}}" data-current_user_name="{{current_user.name}}">
 		{% endif %}
 
 		<title>AP:{% block title %}{{title}}{% endblock %}</title>

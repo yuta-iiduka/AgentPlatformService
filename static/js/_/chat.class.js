@@ -1,7 +1,7 @@
 // purify.min.js, maked.min.jsに依存
 
 class ChatHistory{
-    static ROLE = {USER:"user",SYSTEM:"system",AGENT:"agent"}
+    static ROLE = {USER:"user",SYSTEM:"system",AGENT:"agent",ASSISTANT:"assistant",TOOL:"tool"}
     constructor(selector="body"){
         this.parent = document.querySelector(selector);
         this.messages = [];

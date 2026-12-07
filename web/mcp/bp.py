@@ -6,7 +6,7 @@ from flask import Blueprint, render_template
 
 # 自製モジュール
 from ap import *
-from src.service.mcp import *
+from src.service.agent import *
 
 NAME = CurrentInfo.dir_name(__file__)
 bp = Blueprint(NAME, __name__, url_prefix=f"/{NAME}")
@@ -25,10 +25,12 @@ def control():
 @bp.route("create", methods=["POST"])
 @login_required
 def create():
-    data = request.form
-    ask = data.get("question",None)
+    data = request.get_json()
+    id   = data.get("id",None)
+    ask  = data.get("ask",None)
     if ask:
-        return jsonify({"message":mcp_ask(ask=ask)})
+        agent = Agent(ask=ask,id=id,model="qwen3:8b")
+        return jsonify(agent.run())
     else:
         return jsonify({"error":"MCPサーバの作成に失敗しました。"})
 
