@@ -75,15 +75,16 @@ class MCPClient:
         self.question = "１２ + ３４ * ４９ を計算してください"
         self.result   = []
         self.config   = None
+        self.event    = ddd({"tool":None,"finish":None,"limit":None})
 
     def ask(self, question="1 + 1 を計算してください"):
         self.question = question
         return self
 
-    def run(self,stream:bool=False):
-        return asyncio.run(self.async_run(stream=stream))
+    def run(self):
+        return asyncio.run(self.async_run())
 
-    async def async_run(self,stream:bool=False):
+    async def async_run(self):
         async with Client(self.config or self.url) as mcp:
             print("MCP Server connected")
             # toolの初期化
@@ -109,7 +110,7 @@ class MCPClient:
                     model=self.model,
                     messages=messages,
                     tools=ollama_tools,
-                    stream=stream,
+                    stream=False,
                 )
 
                 # LLMの応答を会話履歴に追加
@@ -127,6 +128,8 @@ class MCPClient:
 
                     tool_name = call.function.name
                     arguments = call.function.arguments
+                    if callable(self.event.get("tool")):
+                        self.event.call_tool(tool_name)
 
                     print(f"\nMCP Call: {tool_name}")
                     print("Arguments:", arguments)
@@ -149,8 +152,13 @@ class MCPClient:
                         "content": output
                     })
 
+                if callable(self.event.get("finish")):
+                    self.event.finish()
+
             else:
                 print("Tool call limit reached")
+                if callable(self.event.get("limit")):
+                    self.event.limit()
 
             self.result = messages
         return self.result

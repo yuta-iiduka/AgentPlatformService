@@ -3,54 +3,9 @@
 
 {% block content %}
     {% include "_tabs.html" %}
-    <div class="main">
-        <div id="content" class="columns">
-            <div class="column hamburger">
-                <div class="hamburger-item">
-                    
-                </div>
-            </div>
-            <div id="hamburger-button" class="hamburger-button" data-status="close"></div>
-            <div class="column main-content">
-                <div id="frame">
-                    <div class="frame-top">
-                        <div id="chat-history" class="section">
 
-                        </div>
-                    </div>
-                    <div class="frame-bottom">
-                        <div id="frame-bottom-head" class="frame-bottom-item">
-                            
-                        </div>
-                        <div id="frame-bottom-body" class="frame-bottom-item">
-                            <textarea id="question" name="question" class="textarea" placeholder="こんにちは！"></textarea>
-                        </div>
-                        <div id="frame-bottom-foot" class="frame-bottom-item">
-                            <div>
-                                <button type="button" class="button primary is-small">
-                                    <img src="{{url_for('static',filename='img/_/three-dots.svg')}}" />
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" id="submit" class="button primary is-small"
-                                    data-url="{{url_for('chat.chat_stream')}}"
-                                    data-id="{{id or ''}}"
-                                >送信
-                                <img src="{{url_for('static',filename='img/_/send.svg')}}" />
-                                </button>
-                            </div>
-                        </div>
-                        <div id="result" hidden></div>
-                    </div>
-                    
-                </div>
-            </div>
-        </div>
-    </div>
 {% endblock %}
 
 {% block script %}
-    <script src="{{url_for('static',filename='js/_/purify.min.js')}}"></script>
-    <script src="{{url_for('static',filename='js/_/marked.min.js')}}"></script>
-    <script src="{{url_for('static',filename='js/_/chat.class.js')}}"></script>
+
 {% endblock %}

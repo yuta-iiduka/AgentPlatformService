@@ -1,7 +1,7 @@
 <div id="tabs" class="tabs">
     <ul>
-        <li><a href="">Task</a></li>
-        <li><a href="{{url_for('mcp.control')}}">MCP</a></li>
-        <li><a href="">Work</a></li>
+        <li><a href="{{url_for('chat.history',chat_id='new')}}"><img class="icon" src="{{url_for('static',filename='img/_/chat-dots.svg')}}" />Chat</a></li>
+        <li><a href="{{url_for('task.history',task_id='new')}}"><img class="icon" src="{{url_for('static',filename='img/_/list-task.svg')}}" />Task</a></li>
+        <li><a href=""><img class="icon" src="{{url_for('static',filename='img/_/gear.svg')}}" />Settings</a></li>
     </ul>
 </div>

@@ -1,3 +1,9 @@
+textarea{
+    background-color: #002828 !important;
+    color: orange !important;
+}
+
+
 .main{
     display: flex !important;
     flex-direction: row;
@@ -90,6 +96,7 @@
     padding: 1em;
     height:20%;
     min-height: 180px;
+    /* max-height: 180px; */
     border-radius: 10px;
     border: 1px solid grey;
     overflow: auto;
@@ -100,18 +107,21 @@
 .frame-bottom-item{
     display: flex;
     width: 100%;
+    padding:4px;
 }
 
 #frame-bottom-head{
     display: flex;
     justify-content: space-between;
     align-items: center;
+    height: 32px;
 }
 
 #frame-bottom-body{
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
 }
 
 #frame-bottom-foot{
@@ -145,6 +155,9 @@
 }
 .chat-role{
     display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
     height: 24px;
     width: 100%;
 }
@@ -155,16 +168,4 @@ div[data-role=user]{
     border-radius: 3px;
     border: 1px solid white;
     color:white;
-}
-
-div[data-role=assistant], div[data-role=agent]{
-    display: flex;
-    background-color: rgb(32, 44, 71);
-    border-radius: 3px;
-    border: 1px solid grey;
-    color:grey;
-}
-
-div[data-role=tool], div[data-role=system]{
-    display: none;
 }

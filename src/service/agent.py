@@ -44,22 +44,25 @@ def mcp_ask(ask:str="1+1=?", id:str=None):
 class Agent:
     def __init__(self, ask:str="1+1=?", id:str=None, model="gpt-oss:latest"): 
         self.ask = ask
-        self.info = self.task()
-        self.id  = id if id else self.info.id
+        self.task, self.id = self.init_task(id)
         self.model = model
-        self.messages = self.info if id else []
+        self.messages = self.task.messages if id else []
 
     @web.context
     @transaction
     @log
-    def task(self):
+    def init_task(self,id:str=None):
         """ タスクの初期化
         """
-        t = Task()
-        t.messages = []
-        db.session.add(t)
-        db.session.flush()
-        return ddd(t.to_dict())
+        t = None
+        if id:
+            t = Task.query.filter_by(id=id).first()
+        else:
+            t = Task()
+            t.messages = []
+            db.session.add(t)
+            db.session.flush()
+        return t, t.id
 
     @log
     def work(self):

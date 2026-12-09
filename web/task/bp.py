@@ -15,12 +15,12 @@ bp = Blueprint(NAME, __name__, url_prefix=f"/{NAME}")
 @bp.route("index", methods=["GET"])
 @login_required
 def index():
-    return jsonify({"message":"ok"})
+    return jsonify(Task.to_dict_list(Task.query.filter_by(user_id=current_user.id).all()))
 
-@bp.route("control", methods=["GET"])
+@bp.route("history/<task_id>", methods=["GET"])
 @login_required
-def control():
-    return render_template(f"{NAME}/control.html")
+def history(task_id):
+    return render_template(f"{NAME}/history.html", title="TASK", id = None if task_id == "new" else task_id)
 
 @bp.route("create", methods=["POST"])
 @login_required
@@ -34,10 +34,11 @@ def create():
     else:
         return jsonify({"error":"MCPサーバの作成に失敗しました。"})
 
+
 @bp.route("read/<task_id>", methods=["GET"])
 @login_required
 def read(task_id):
-    return jsonify({"message":Task.query.filter_by(id=task_id).first().to_dict()})
+    return jsonify(Task.query.filter_by(id=task_id).first().to_dict())
 
 @bp.route("update", methods=["POST"])
 @login_required

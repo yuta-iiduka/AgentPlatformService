@@ -6,9 +6,7 @@
     <div class="main">
         <div id="content" class="columns">
             <div class="column hamburger">
-                <div class="hamburger-item">
-                    
-                </div>
+
             </div>
             <div id="hamburger-button" class="hamburger-button" data-status="close"></div>
             <div class="column main-content">
@@ -33,7 +31,7 @@
                             </div>
                             <div>
                                 <button type="button" id="submit" class="button primary is-small"
-                                    data-url="{{url_for('mcp.create')}}"
+                                    data-url="{{url_for('task.create')}}"
                                     data-id="{{id or ''}}"
                                 >送信
                                 <img src="{{url_for('static',filename='img/_/send.svg')}}" />

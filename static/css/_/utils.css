@@ -1,0 +1,319 @@
+.--enum-items{
+    display: flex;
+}
+
+.--enum-items.--row{
+    flex-direction: row;
+}
+.--enum-items.--column{
+    flex-direction: column;
+}
+
+.--item-frame{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 3px;
+    border:1px solid grey;
+    margin:4px;
+    padding:4px
+}
+.--item-frame:hover{
+    border:1px solid white;
+}
+
+.--item-name{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: calc(100% - 24px);
+}
+
+.--item-dots{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    height: 24px;
+    width:  24px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+.--item-dots:hover{
+    background-color: grey;
+}
+
+
+
+/* Modal.js */
+.--modal{
+    height: 0vh;
+    width: 100vw;
+    z-index: 0;
+    position:fixed;
+    overflow: hidden;
+    top:0vh;
+    left:0vw;
+    opacity: 0;
+    transition:0.2s;
+    color: white;
+}
+
+.--modal.active{
+    height: 100vh;
+    opacity: 1;
+}
+
+.--modal_background{
+    position:absolute;
+    top:0vh;
+    left:0vw;
+    height: 100vh;
+    width: 100vw;
+    opacity: 0.8;
+    background-color: #25272A;
+}
+
+.--modal_frame{
+    position:relative;
+    top:10vh;
+    left:10vw;
+    height:80vh;
+    width:80vw;
+    border:1px solid #6E737A;
+    text-wrap: wrap;
+    overflow-y:auto;
+    background-color: #25272A;
+}
+
+.--modal_frame.portrait{
+    position:relative;
+    top:0vh;
+    left:15vw;
+    height: 100vh;
+    width:70vw;
+    border:1px solid #6E737A;
+    text-wrap: wrap;
+    overflow-y:auto;
+    background-color: #25272A;
+
+}
+
+.--modal_frame.small{
+    position:relative;
+    top:20vh;
+    left:20vw;
+    height:60vh;
+    width:60vw;
+    border:1px solid #6E737A;
+    text-wrap: wrap;
+    overflow-y:auto;
+    background-color: #25272A;
+
+}
+
+.--modal_frame.x-small{
+    position:relative;
+    top:30vh;
+    left:30vw;
+    height:40vh;
+    width:40vw;
+    border:1px solid #6E737A;
+    text-wrap: wrap;
+    overflow-y:auto;
+    background-color: #25272A;
+
+}
+
+.--modal_frame.large{
+    position:relative;
+    top:0vh;
+    left:0vw;
+    height:100vh;
+    width:100vw;
+    border:1px solid #6E737A;
+    text-wrap: wrap;
+    overflow-y:hidden;
+    background-color: #25272A;
+}
+
+.--modal_head{
+    height:24px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: #1C1D1E;
+    border:1px solid #6E737A;
+}
+
+.--modal_body{
+    /* 100% - (24px + 1px*2) -36px - 8*2px */
+    height: calc(100% - 80px);
+    overflow-y: auto;
+    padding:8px;
+}
+
+.--modal_body > iframe{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    border: none;
+}
+
+.--modal_foot{
+    height:36px;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: #1C1D1E;
+}
+
+.--modal_foot_custom{
+    margin-left: 4px;
+    display: flex;
+    flex-direction: row;
+    justify-content: end;
+}
+
+.--modal_foot_btns{
+    margin-right: 4px;
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+}
+
+.--modal_title{
+    margin-left: 4px;
+    font-weight: bold;
+}
+
+.--modal_close_btn{
+    padding:1px;
+    background-color: #1C1D1E;
+    cursor: pointer;
+}
+
+.--modal_symbol{
+    height: 64px;
+    width: 100%;
+    display: block;
+}
+
+.--modal_symbol_message{
+    padding-top: 12px;
+    padding-bottom: 12px;
+    text-align: center;
+    display: block;
+}
+
+.--modal_symbol_frame{
+    width: 100%;
+    padding-top: 32px;
+    padding-bottom: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    justify-content: center;
+
+}
+
+.--modal_yes_btn{
+    display:inline-block;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    background-color: #25272A;
+    border: solid 1px white;
+    border-radius: 3px;
+    padding:2px;
+    font-size: 12px;
+    height: 20px;
+    min-width: 120px;
+    max-width: 640px;
+    text-wrap: nowrap;
+    text-align: center;
+}
+.--modal_yes_btn:hover{
+    background-color: #6E737A;
+}
+
+.--modal_no_btn{
+    display:inline-block;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    background-color: #25272A;
+    border: solid 1px white;
+    border-radius: 3px;
+    padding:2px;
+    font-size: 12px;
+    height: 20px;
+    min-width: 120px;
+    max-width: 640px;
+    text-wrap: nowrap;
+    text-align: center;
+}
+
+.--modal_no_btn:hover{
+    background-color: #6E737A;
+}
+
+.--modal_body.error{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.--modal_body.confirm{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.--modal_ok_btn{
+    padding: 80px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 24px;
+    width: 80px;
+    margin: 2px;
+    padding: 2px;
+    background-color: #25272A;
+    border: solid 1px white;
+    text-align: center;
+    font-size: small;
+}
+
+.--modal_cancel_btn{
+    padding: 80px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 24px;
+    width: 80px;
+    margin: 2px;
+    padding: 2px;
+    background-color: #25272A;
+    border: solid 1px white;
+    text-align: center;
+    font-size: small;
+}
+
+.--modal_btn_area{
+    display: flex;
+    gap: 20px;
+}
+
+.--modal_body.loading::before{
+    content:"読み込み中・・・";
+}

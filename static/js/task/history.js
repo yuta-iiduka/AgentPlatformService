@@ -15,8 +15,9 @@ const submit   = document.querySelector("#submit");
 const chat     = document.querySelector("#chat-history");
 const ch       = new ChatHistory("#chat-history");
 const rd       = new RequestData();
+const ei       = new EnumItems(".hamburger");
 
-document.addEventListener("DOMContentLoaded",()=>{
+document.addEventListener("DOMContentLoaded", async ()=>{
     // WSのinfoイベントハンドラーを定義
     ws.info = (data)=>{
         if(data?.current_chat_id){
@@ -46,4 +47,27 @@ document.addEventListener("DOMContentLoaded",()=>{
         }
         submit.classList.remove("is-loading");
     });
+
+    ei.drawer = (frame) => {
+        const item_name = frame.querySelector(".--item-name");
+        item_name.href = url_for("task.history").replace("<task_id>",frame.dataset.id);
+        const item_dots = frame.querySelector(".--item-dots");
+        item_dots.addEventListener("click",()=>{
+            console.log("click");
+        });
+    }
+
+    const items = await rd.fetchGET(url_for("task.index"));
+    console.log(items);
+    ei.insert(items);
+    ei.draw();
+
+    // IDが定義済みの場合はそのデータを取得する
+    if(submit.dataset.id){
+        const task = await rd.fetchGET(url_for("task.read").replace("<task_id>",submit.dataset.id));
+        console.log(task);
+        ch.messages = task.messages;
+        ch.draw();
+    }
+
 });

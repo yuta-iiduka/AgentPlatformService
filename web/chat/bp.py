@@ -31,3 +31,28 @@ def chat_stream():
             "X-Accel-Buffering": "no"
         }
     )
+
+@bp.route("index", methods=["GET"])
+@login_required
+def index():
+    return jsonify(Chat.to_dict_list(Chat.query.filter_by(user_id=current_user.id).all()))
+
+@bp.route("history/<chat_id>", methods=["GET"])
+@login_required
+def history(chat_id):
+    return render_template(f"{NAME}/history.html", title="CHAT", id = None if chat_id == "new" else chat_id)
+
+@bp.route("read/<chat_id>", methods=["GET"])
+@login_required
+def read(chat_id):
+    return jsonify(Chat.query.filter_by(id=chat_id).first().to_dict())
+
+@bp.route("update", methods=["POST"])
+@login_required
+def update():
+    return jsonify({"message":"ok"})
+
+@bp.route("delete", methods=["POST"])
+@login_required
+def delete():
+    return jsonify({"message":"ok"})
