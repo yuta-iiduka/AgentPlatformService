@@ -5,7 +5,7 @@ import functools, importlib
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 from flask_migrate  import Migrate
-from flask_login    import LoginManager
+from flask_login    import LoginManager, current_user
 from flask_socketio import SocketIO
 import redis, celery
 
@@ -111,3 +111,9 @@ class WebServer:
     @property
     def websockets(self):
         return self.socketio.server.handlers
+
+    def private(self, event, data):
+        self.socketio.emit(event, data, to=f"private-{current_user.id}")
+
+    def public(self, event, data):
+        self.socketio.emit(event, data, to="public")

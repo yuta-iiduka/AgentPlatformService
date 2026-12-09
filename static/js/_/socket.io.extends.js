@@ -24,16 +24,16 @@ class WS {
         }
     }
 
-    emit(uri, data, to){
-        this.io.emit(uri, data, to);
+    emit(event, data){
+        this.io.emit(event, data);
     }
 
-    public(uri, data){
-        this.emit(uri, data, this.public_room_name)
+    public(event, data){
+        this.emit(event, data, this.public_room_name);
     }
 
-    private(uri, data){
-        this.emit(uri, data, this.private_room_name);
+    private(event, data){
+        this.emit(event, data, this.private_room_name);
     }
 
     init(){

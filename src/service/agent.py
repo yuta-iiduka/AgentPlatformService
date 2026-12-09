@@ -44,9 +44,8 @@ def mcp_ask(ask:str="1+1=?", id:str=None):
 class Agent:
     def __init__(self, ask:str="1+1=?", id:str=None, model="gpt-oss:latest"): 
         self.ask = ask
-        self.task, self.id = self.init_task(id)
+        self.task, self.id, self.messages = self.init_task(id)
         self.model = model
-        self.messages = self.task.messages if id else []
 
     @web.context
     @transaction
@@ -62,26 +61,27 @@ class Agent:
             t.messages = []
             db.session.add(t)
             db.session.flush()
-        return t, t.id
+        return t, t.id, t.messages
 
     @log
-    def work(self):
+    def work(self, elicitation_manager:None):
         """ タスク実行
         """
         conf = MCPServer.config()
         mcp_list = conf.get("mcpServers",[])
-        mcpc = MCPClient(model=self.model)
-        mcpc.config = mcp_list
-        mcpc.ask(self.ask)
+        mcpc = MCPClient(model=self.model,elicitation=elicitation_manager)
+        mcpc.config = mcp_list        # MCPサーバのリストを登録
+        mcpc.messages = self.messages # 会話履歴を登録
+        mcpc.ask(self.ask)            # 質問を登録
         return mcpc.run()
 
     @web.context
     @transaction
     @log
-    def run(self):
+    def run(self, elicitation_manager:None):
         """ Agentのタスク実行と経過情報を永続化する
         """
-        messages = self.work()
+        messages = self.work(elicitation_manager=elicitation_manager)
         self.messages = messages
         task = Task() if self.id is None else Task.query.filter_by(id=self.id).first()
         task.user_id = current_user.id

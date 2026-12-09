@@ -16,6 +16,7 @@ const chat     = document.querySelector("#chat-history");
 const ch       = new ChatHistory("#chat-history");
 const rd       = new RequestData();
 const ei       = new EnumItems(".hamburger");
+const confirm_modal = new ConfirmModal();
 
 document.addEventListener("DOMContentLoaded", async ()=>{
     // WSのinfoイベントハンドラーを定義
@@ -25,6 +26,25 @@ document.addEventListener("DOMContentLoaded", async ()=>{
             submit.dataset.id = data.current_task_id;
         }
     }
+
+    ws.on("elicitation_request", async (data)=>{
+        console.log(data);
+        confirm_modal.show(data.messages);
+        await confirm_modal.confirm();
+        const approved = confirm_modal.result;
+        console.log("approved",approved);
+        ws.emit("elicitation_response", {
+            id: data.id,
+            action: approved ? "accept" : "decline",
+            values: {
+                approved: approved,
+            },
+        });
+    });
+
+    ws.on("elicitation_received", (data)=>{
+        console.log(data);
+    });
 
     submit.addEventListener("click", async ()=>{
         const q = question.value;

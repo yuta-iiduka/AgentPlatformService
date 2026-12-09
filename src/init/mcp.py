@@ -1,14 +1,75 @@
 # 標準ライブラリ
-import os, importlib, asyncio
+import os, importlib, asyncio, uuid
 
 # 外部ライブラリ
-from fastmcp import FastMCP, Client
+from fastmcp import FastMCP, Client, Context
+from fastmcp.client.elicitation import ElicitResult
+from concurrent.futures import Future
 from ollama  import AsyncClient
+from pydantic import BaseModel
 
 # 自製モジュール
 from src.common.util import *
 from src.common.file import *
 
+class ConfirmInput(BaseModel):
+    approved: bool
+
+class ElicitationManager:
+    _instance    = None
+    _initialized = False
+
+    def __new__(cls, *args, **kwargs):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(self, web):
+        if self._initialized: return
+        self.waiting = {}
+        self.web = web
+        self._initialized = True
+
+    async def request(self, message, response_type, params, context):
+
+        request_id = str(uuid.uuid4())
+        future = Future()
+        self.waiting[request_id] = {
+            "future": future,
+            "response_type": response_type
+        }
+
+        self.web.private("elicitation_request", {
+            "id": request_id,
+            "message": message,
+            "schema": params.requested_schema
+        })
+
+        try:
+            return await asyncio.wait_for(asyncio.wrap_future(future),timeout=600)
+        except asyncio.TimeoutError:
+            return ElicitResult(action="cancel")
+        finally:
+            self.waiting.pop(request_id, None)
+
+    def answer(self, request_id, data):
+        item = self.waiting.get(request_id)
+        if not item:
+            return False
+        future = item["future"]
+        if future.done(): return False
+        if data.get("action") == "decline":
+            future.set_result(ElicitResult(action="decline"))
+            return True
+        if data.get("action") == "cancel":
+            future.set_result(ElicitResult(action="cancel"))
+            return True
+        response_type = item["response_type"]
+        if response_type is None:
+            future.set_result(ElicitResult(action="accept"))
+        else:
+            future.set_result(response_type(**data.get("values", {})))
+        return True
 
 class MCPServer:
 
@@ -62,20 +123,21 @@ class MCPServer:
 
         return conf.to_dict()
 
-
 class MCPClient:
 
     OLLAMA_HOST = "http://127.0.0.1:11434"
     RETRY       = 30
 
-    def __init__(self, mcp_url:str="http://127.0.0.1:60000/mcp", model="qwen3:8b" ): #"gpt-oss:latest"
+    def __init__(self, mcp_url:str="http://127.0.0.1:60000/mcp", model="qwen3:8b", elicitation=None): #"gpt-oss:latest"
         self.url      = mcp_url
         self.model    = model
         self.ollama   = AsyncClient(self.OLLAMA_HOST)
         self.question = "１２ + ３４ * ４９ を計算してください"
+        self.messages = []
         self.result   = []
         self.config   = None
-        self.event    = ddd({"tool":None,"finish":None,"limit":None})
+        self.event    = ddd({"tool":None,"finish":None,"limit":None,"confirm":None})
+        self.elicitation = elicitation
 
     def ask(self, question="1 + 1 を計算してください"):
         self.question = question
@@ -85,7 +147,7 @@ class MCPClient:
         return asyncio.run(self.async_run())
 
     async def async_run(self):
-        async with Client(self.config or self.url) as mcp:
+        async with Client(self.config or self.url, mode="legacy", elicitation_handler=self.elicitation.request) as mcp:
             print("MCP Server connected")
             # toolの初期化
             mcp_tools = await mcp.list_tools()
@@ -101,9 +163,7 @@ class MCPClient:
                 })
                 print("tool",tool.name)
 
-            messages = [
-                {"role": "user", "content": self.question}
-            ]
+            messages = self.messages + [{"role": "user", "content": self.question}]
 
             for _ in range(self.RETRY):
                 response = await self.ollama.chat(

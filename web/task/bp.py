@@ -30,7 +30,7 @@ def create():
     ask  = data.get("ask",None)
     if ask:
         agent = Agent(ask=ask,id=id,model="qwen3:8b")
-        return jsonify(agent.run())
+        return jsonify(agent.run(elicitation_manager=elicitation_manager))
     else:
         return jsonify({"error":"MCPサーバの作成に失敗しました。"})
 
@@ -50,3 +50,12 @@ def update():
 def delete():
     return jsonify({"message":"ok"})
 
+@web.socketio.event
+def elicitation_response(data):
+    print(data)
+    request_id = data.get("id")
+    success = elicitation_manager.answer(request_id, data)
+    web.private("elicitation_received", {
+        "id": request_id,
+        "success": success,
+    })

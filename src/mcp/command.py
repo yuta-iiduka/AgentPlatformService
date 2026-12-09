@@ -21,7 +21,12 @@ mcp.genre = "command-execution"
 @mcp.instance.tool
 def execute_command(command:list):
     """コマンドを実行する。引数はコマンドとオプションなどのリスト。"""
-    subprocess.run(command, shell=True, check=True)
+    result = subprocess.run(command, shell=True, capture_output=True, text=True)
+    out = ddd()
+    out.returncode = result.returncode
+    out.stdout     = result.stdout
+    out.stderr     = result.stderr
+    return {"result":out.to_dict()}
 
 
 if __name__ == "__main__":

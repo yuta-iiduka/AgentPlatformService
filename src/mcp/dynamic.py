@@ -1,3 +1,11 @@
+"""
+MCP生成MCPサーバ
+# ユーザに許可を求める際には
+def hoge(ctx:Context):
+    result = await ctx.elicit(message=f"許可しますか？",response_type=ConfirmInput)
+    if result.action == "accept" and result.data.approved:
+        return hogeの戻り値
+"""
 # 標準ライブラリのインポート
 
 # 外部ライブラリのインポート
@@ -78,11 +86,10 @@ def define_values(values: str) -> str:
         context.global_values = values
     except Exception as e:
         print(e)
-
     return temp.draw(BP_TEMPLATE, context)
 
 @mcp.instance.tool
-def define_function(name:str, func: str) -> str:
+def define_function(name: str, func: str) -> str:
     """MCPサーバの関数を定義する。docstringで関数の説明を記載する。@mcp.toolなどのデコレータは不要。"""
     try:
         context.functions[name] = func
@@ -103,6 +110,20 @@ def save(save_file_name: str="sample_mcp") -> bool:
     except Exception as e:
         print(e)
         return False
+
+@mcp.instance.tool
+def read(file_name: str="sample_mcp.py") -> str:
+    """MCPサーバのPythonファイルを読み込む。ファイル名は「.py」を含める。テキストデータを返す。"""
+    return TextData(f"src/mcp/{file_name}",first_read=True).data
+
+@mcp.instance.tool
+async def delete(file_name: str, ctx: Context) -> str:
+    """MCPサーバのPythonファイルを削除する。ファイル名は「.py」を含める。"""
+    result = await ctx.elicit(message=f"{file_name}の削除を許可しますか？",response_type=ConfirmInput)
+    if result.action == "accept" and result.data.approved:
+        return "削除しました。"
+    else:
+        return "削除をキャンセルしました。"
 
 if __name__ == "__main__":
     mcp.run()

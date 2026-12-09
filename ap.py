@@ -23,6 +23,7 @@ constant = ddd(conf.file.constant.data)
 messages = ddd(conf.file.messages.data)
 
 web = WebServer(__name__)
+elicitation_manager = ElicitationManager(web)
 
 def create_web():
     """ webを構築
@@ -67,7 +68,7 @@ def create_celery():
     ```
     """
     global web
-    web = WebServer(__name__)
+    # web = WebServer(__name__)
     web.app.config = settings.web.config
     web.load_blueprint("web")
     web.load_source("src")

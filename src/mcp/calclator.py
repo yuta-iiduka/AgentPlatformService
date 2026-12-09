@@ -16,18 +16,15 @@ def add(a: float, b: float) -> float:
     """2つの数値を加算する。"""
     return a + b
 
-
 @mcp.instance.tool
 def subtract(a: float, b: float) -> float:
     """2つの数値を減算する。"""
     return a - b
 
-
 @mcp.instance.tool
 def multiply(a: float, b: float) -> float:
     """2つの数値を乗算する。"""
     return a * b
-
 
 @mcp.instance.tool
 def divide(a: float, b: float) -> float:
