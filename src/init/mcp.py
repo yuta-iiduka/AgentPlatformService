@@ -132,7 +132,7 @@ class MCPClient:
         self.url      = mcp_url
         self.model    = model
         self.ollama   = AsyncClient(self.OLLAMA_HOST)
-        self.question = "１２ + ３４ * ４９ を計算してください"
+        self.question = ""
         self.messages = []
         self.result   = []
         self.config   = None
@@ -163,7 +163,9 @@ class MCPClient:
                 })
                 print("tool",tool.name)
 
-            messages = self.messages + [{"role": "user", "content": self.question}]
+            messages = self.messages
+            if self.question and self.question != "":
+                messages = messages + [{"role": "user", "content": self.question}]
 
             for _ in range(self.RETRY):
                 response = await self.ollama.chat(
@@ -262,4 +264,3 @@ if __name__ == "__main__":
             print(name, info["url"])
         if conf.get(genre):
             print("[INFO]",conf[genre],conf[genre]["url"])
-        

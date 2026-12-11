@@ -1,4 +1,3 @@
-
 # 標準ライブラリ
 
 # 外部ライブラリ
@@ -12,16 +11,16 @@ from src.service.chat import OllamaChat
 NAME = CurrentInfo.dir_name(__file__)
 bp = Blueprint(NAME, __name__, url_prefix=f"/{NAME}")
 
-@bp.route("chat/stream", methods=["POST"])
+@bp.route("stream", methods=["POST"])
 @login_required
-def chat_stream():
+def stream():
     data = request.get_json()
     print(data)
     messages = data.get("messages", [])
     id       = data.get("id", None)
     if id:
         messages.append({"role":"system","content":"日本語で回答してください。"})
-    client = OllamaChat()
+    client = OllamaChat(model="qwen3:8b")
     client.finish = client.save
     return Response(
         stream_with_context(client.chat_stream(id=id,messages=messages)),
@@ -31,6 +30,27 @@ def chat_stream():
             "X-Accel-Buffering": "no"
         }
     )
+
+@bp.route("title", methods=["POST"])
+@login_required
+@transaction
+def title():
+    data = request.get_json()
+    messages = data.get("messages", [])
+    id       = data.get("id", None)
+    if id:
+        messages.append({"role":"system","content":"日本語で回答してください。"})
+    ch = Chat.query.filter_by(id=id,user_id=current_user.id).first()
+    client = OllamaChat(model="qwen3:8b")
+    messages.append({"role":"user","content":"これまでの会話を要約し、必ず２０文字以内のタイトルだけを回答してください。"})
+    response = client.chat_normarl(messages=messages)
+    result = {}
+    if response.get("content",None) and ch:
+        ch.name = response["content"]
+        db.session.add(ch)
+        db.session.flush()
+        result = ch.to_dict()
+    return jsonify(result)
 
 @bp.route("index", methods=["GET"])
 @login_required
@@ -50,9 +70,37 @@ def read(chat_id):
 @bp.route("update", methods=["POST"])
 @login_required
 def update():
-    return jsonify({"message":"ok"})
+    data = request.get_json()
+    id   = data.get("id",None)
+    try:
+        obj = Chat.query.filter_by(id=id,user_id=current_user.id).first()
+        if obj:
+            for k,v in data.items():
+                if k != "id" and not k.startswith("_"):
+                    setattr(obj,k,v)
+            db.session.add(obj)
+            message = {"message":"更新が成功しました。"}
+        else:
+            message = {"message":"更新が失敗しました。"}
+    except Exception as e:
+        print(e)
+        message = {"message":"更新が失敗しました。"}
+    return jsonify(message)
 
 @bp.route("delete", methods=["POST"])
 @login_required
+@transaction
 def delete():
-    return jsonify({"message":"ok"})
+    data = request.get_json()
+    id = data.get("id",None)
+    try:
+        ch = Chat.query.filter_by(id=id,user_id=current_user.id).first()
+        if ch:
+            db.session.delete(ch)
+            message = {"message":"削除が成功しました。"}
+        else:
+            message = {"message":"削除が失敗しました。"}
+    except Exception as e:
+        print(e)
+        message = {"message":"削除が失敗しました。"}
+    return jsonify(message)

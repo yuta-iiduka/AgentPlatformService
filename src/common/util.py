@@ -552,7 +552,7 @@ class Workers:
         for p in self.targets:
             p.join()
 
-class Task:
+class TaskBase:
     """ OSにコマンドのタスクを登録するクラス
         管理者権限でタスク登録する場合は、管理者ユーザでこのPythonプロセスを起動しておく必要がある。
         TODO:別クラスによるユーザ取得、コマンドライン生成
@@ -643,7 +643,7 @@ class Task:
         pass
 
 
-class TaskWindows(Task):
+class TaskWindows(TaskBase):
     """
     schtasks のコマンド文字列を作成
         /SC ONCE   : 一度だけ実行
@@ -765,7 +765,7 @@ class TaskWindows(Task):
             time.sleep(1)
         return True
 
-class TaskLinux(Task):
+class TaskLinux(TaskBase):
     """
         TODO: Linuxにおけるスケジューラ機能(Cron,自製のスケジューラ)で実装
     """

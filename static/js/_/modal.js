@@ -10,7 +10,7 @@ class Modal{
     static cnt = 0;
     static zIndex = 1; //各画面で利用するzIndexのうち、Modalを表示するための最小のzIndexを設定する
 
-    static SIZE = {LARGE:"large",MIDDLE:"middle",SMALL:"small",XSMALL:"x-small"};
+    static SIZE = {LARGE:"large",MIDDLE:"middle",SMALL:"small",XSMALL:"x-small",CONTEXT:"context-size"};
     static BTN = {YES:"OK",NO:"キャンセル"}
     static active_modal = null; // 表示・非表示を切り替えた後、最終的に表示されているModalが格納される ※特定のモーダルを取得する場合は、変数に格納しておくか、Modal.listからindexを指定して取得する
 
@@ -28,6 +28,7 @@ class Modal{
         this.size = size;
         // Modalが多重で起動した場合の優先順位格納変数
         this.zIndex = 1;
+        this.prefix = "--";
 
         // Modalの部品に対応するDOM
         this.head = null;
@@ -70,32 +71,32 @@ class Modal{
         // ---Modalの基盤
         const modal = document.createElement("div");
         modal.id = `modal${this.id}`;
-        modal.classList.add("--modal");
+        modal.classList.add(this.prefix + "modal");
 
         const modal_frame = document.createElement("div");
         modal_frame.id = `modal_frame${this.id}`;
-        modal_frame.classList.add("--modal_frame",this.size);
+        modal_frame.classList.add(this.prefix + "modal_frame",this.size);
         modal.appendChild(modal_frame);
         this.frame = modal_frame;
 
         // --Modalのヘッダー
         const modal_head = document.createElement("div");
         modal_head.id = `modal_head${this.id}`;
-        modal_head.classList.add("--modal_head");
+        modal_head.classList.add(this.prefix + "modal_head");
         modal_frame.appendChild(modal_head);
         this.head = modal_head;
 
         // -Modalのタイトル
         const modal_title = document.createElement("div");
         modal_title.id = `modal_title${this.id}`;
-        modal_title.classList.add("--modal_title");
+        modal_title.classList.add(this.prefix + "modal_title");
         modal_head.appendChild(modal_title);
         this.title = modal_title;
 
         // -Modalの閉じるボタン
         const modal_close_btn = document.createElement("div");
         modal_close_btn.id = `modal_close_btn${this.id}`;
-        modal_close_btn.classList.add("--modal_close_btn");
+        modal_close_btn.classList.add(this.prefix + "modal_close_btn");
         modal_close_btn.textContent = "×";
         modal_close_btn.addEventListener("click",function(){
             self.hide();
@@ -106,35 +107,35 @@ class Modal{
         // --Modalのボディ
         const modal_body = document.createElement("div");
         modal_body.id = `modal_body${this.id}`;
-        modal_body.classList.add("--modal_body");
+        modal_body.classList.add(this.prefix + "modal_body");
         modal_frame.appendChild(modal_body);
         this.body = modal_body;
 
         // --Modalのフッター
         const modal_foot = document.createElement("div");
         modal_foot.id = `modal_foot${this.id}`;
-        modal_foot.classList.add("--modal_foot");
+        modal_foot.classList.add(this.prefix + "modal_foot");
         modal_frame.appendChild(modal_foot);
         this.foot = modal_foot;
 
         // ---Modalのフッターカスタムエリア
         const modal_foot_custom = document.createElement("div");
         modal_foot_custom.id = `modal_foot_custom${this.id}`;
-        modal_foot_custom.classList.add("--modal_foot_custom");
+        modal_foot_custom.classList.add(this.prefix + "modal_foot_custom");
         modal_foot.appendChild(modal_foot_custom);
         this.foot_custom = modal_foot_custom;
         
         // ---Modalのフッターボタンエリア
         const modal_foot_btns = document.createElement("div");
         modal_foot_btns.id = `modal_foot_btns${this.id}`;
-        modal_foot_btns.classList.add("--modal_foot_btns");
+        modal_foot_btns.classList.add(this.prefix + "modal_foot_btns");
         modal_foot.appendChild(modal_foot_btns);
         this.foot_btns = modal_foot_btns;
 
         // --Modalの背景（起動時に背景を暗くするため）
         const modal_background = document.createElement("div");
         modal_background.id = `modal_background${this.id}`;
-        modal_background.classList.add("--modal_background");
+        modal_background.classList.add(this.prefix + "modal_background");
         modal_background.addEventListener("click",function(){
             self.hide();
         })
@@ -228,7 +229,7 @@ class Modal{
     /**
      * 非同期処理でモーダルのボタンを押下するまで待機する関数
      * @param {Function} func コールバック関数 
-     * @returns {any} funcの戻り値
+     * @returns {Promise} funcの戻り値
      */
     confirm(func){
         return new Promise((resolve)=>{
@@ -307,15 +308,15 @@ class Modal{
         const modal_symbol = document.createElement("img");
         modal_symbol.id = `modal_symbol${this.id}`;
         modal_symbol.src = url;
-        modal_symbol.classList.add("--modal_symbol");
+        modal_symbol.classList.add(this.prefix + "modal_symbol");
         
         const modal_symbol_message = document.createElement("div");
         modal_symbol_message.id = `modal_symbol_message${this.id}`;
-        modal_symbol_message.classList.add("--modal_symbol_message");
+        modal_symbol_message.classList.add(this.prefix + "modal_symbol_message");
 
         const frame = document.createElement("div");
         frame.id = `modal_symbol_frame${this.id}`;
-        frame.classList.add("--modal_symbol_frame");
+        frame.classList.add(this.prefix + "modal_symbol_frame");
         frame.appendChild(modal_symbol);
         frame.appendChild(modal_symbol_message);
 
@@ -435,7 +436,7 @@ class Modal{
     set_yes_button(func,name=Modal.BTN.YES){
         const yes_btn = document.createElement("div");
         yes_btn.id = `modal_yes_button${this.id}`;
-        yes_btn.classList.add("--modal_yes_btn");
+        yes_btn.classList.add(this.prefix + "modal_yes_btn");
         yes_btn.textContent = name;
         const self = this;
         yes_btn.addEventListener("click",function(){
@@ -465,7 +466,7 @@ class Modal{
     set_no_button(func,name=Modal.BTN.NO){
         const no_btn = document.createElement("div");
         no_btn.id = `modal_no_button${this.id}`;
-        no_btn.classList.add("--modal_no_btn");
+        no_btn.classList.add(this.prefix + "modal_no_btn");
         no_btn.textContent = name;
         const self = this;
         no_btn.addEventListener("click",function(){
@@ -572,7 +573,7 @@ class ErrorModal extends Modal{
             const ok = document.createElement("div");
             const self = this;
             ok.id = `modal_ok_btn${this.id}`;
-            ok.classList.add("--modal_ok_btn");
+            ok.classList.add(this.prefix + "modal_ok_btn");
             ok.textContent = name;
             ok.addEventListener("click",function(){
                 self.hide();
@@ -632,7 +633,7 @@ class ConfirmModal extends Modal{
         if(this.body !== null){
             const message_area = document.createElement("div");
             message_area.id = `modal_message_area${this.id}`;
-            message_area.classList.add("--modal_message_area");
+            message_area.classList.add(this.prefix + "modal_message_area");
             this.message_area = message_area;
             this.add(this.body,this.message_area);
         }
@@ -643,7 +644,7 @@ class ConfirmModal extends Modal{
         if(this.body !== null){
             const btn_area = document.createElement("div");
             btn_area.id = `modal_btn_area${this.id}`;
-            btn_area.classList.add("--modal_btn_area");
+            btn_area.classList.add(this.prefix + "modal_btn_area");
             this.btn_area = btn_area;
             this.add(this.body,this.btn_area);
         }
@@ -655,7 +656,7 @@ class ConfirmModal extends Modal{
             const ok = document.createElement("div");
             const self = this;
             ok.id = `modal_ok_btn${this.id}`;
-            ok.classList.add("--modal_ok_btn");
+            ok.classList.add(this.prefix + "modal_ok_btn");
             ok.textContent = name;
             ok.addEventListener("click",function(){
                 self.result = true;
@@ -675,7 +676,7 @@ class ConfirmModal extends Modal{
             const cancel = document.createElement("div");
             const self = this;
             cancel.id = `modal_cancel_btn${this.id}`;
-            cancel.classList.add("--modal_cancel_btn");
+            cancel.classList.add(this.prefix + "modal_cancel_btn");
             cancel.textContent = name;
             cancel.addEventListener("click",function(){
                 self.result = false;
@@ -711,11 +712,90 @@ class ConfirmModal extends Modal{
     }
 }
 
-
 class Modaless extends Modal{
     constructor(size=Modal.SIZE.MIDDLE){
         super(size);
         this.pickable();
+    }
+}
+
+class ModalessFreeIndex extends Modaless{
+    constructor(size=Modal.SIZE.MIDDLE){
+        super(size);
+        this.frame.addEventListener("mousedown",(e)=>{
+            const mdls = Modal.list.filter((m)=>m.visible==true && m!==this).sort((a,b)=>parseInt(a.zIndex) - parseInt(b.zIndex));
+            mdls.push(this);
+            // 一度すべて閉じる
+            for(let m of mdls){
+                m.hide();
+            }
+            // 自インスタンスが最後に開かれるように開きなおす
+            for(let m of mdls){
+                m.show();
+            }
+        });
+    }
+}
+
+class ContextModal extends Modal{
+
+    static VALUES = {MERGIN:10}
+    
+    constructor(size=Modal.SIZE.CONTEXT){
+        super(size);
+        this.background.classList.add(size); // 背景の透明化
+        this.head.classList.add(size);
+        this.body.classList.add(size);
+        this.foot.classList.add(size);
+        this.items = [];
+        this.context_frame = document.createElement("div");
+        this.context_frame.classList.add("--modal_context");
+        this.body.appendChild(this.context_frame);
+    }
+
+    show(x=0,y=0){
+        const bias = this.bias(x,y);
+        let adjust_x = bias.horizontal == "left" ? ContextModal.VALUES.MERGIN : -1 * ContextModal.VALUES.MERGIN;
+        let adjust_y = bias.vertical == "top" ? ContextModal.VALUES.MERGIN : -1 * ContextModal.VALUES.MERGIN;
+        this.frame.style.top  = `${y + adjust_y}px`;
+        this.frame.style.left = `${x + adjust_x}px`;
+        super.show();
+    }
+    
+    /**
+     * クリック位置が中央を基準に左/右、上/下のどちらにあるかを返す
+     * @param {number} x  クリック座標 X (clientX)
+     * @param {number} y  クリック座標 Y (clientY)
+     * @returns {{horizontal:"left"|"right", vertical:"top"|"bottom"}}
+     */
+    bias(x, y) {
+        return {
+            horizontal: x < window.innerWidth / 2 ? "left" : "right",
+            vertical:   y < window.innerHeight / 2 ? "top"  : "bottom",
+        };
+    }
+
+    /**
+     * アイテムの追加
+     * @param {HTMLDivElement} item 
+     */
+    append(item){
+        this.items.push(item);
+        item.classList.add("--modal_context_item");
+        item.addEventListener("click",()=>{
+            this.hide();
+        })
+        this.context_frame.appendChild(item);
+    }
+
+    /**
+     * アイテムの削除
+     * @param {HTMLDivElement} item 
+     */
+    remove(item){
+        const items = this.items.filter((i)=>item.id!==i.id);
+        this.items = items;
+        item.remove();
     }
 }
 

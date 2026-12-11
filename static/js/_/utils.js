@@ -13,9 +13,17 @@ class EnumItems{
         this.src      = "/static/img/_/three-dots.svg";
 
         /**
-         * 描画時のハンドラー (a)=>{} を定義する
+         * ヘッダーのハンドラー (a)=>{} を定義する
          */
-        this.drawer = (a)=>{console.log(a);}; 
+        this.header = (head)=>{console.log(head);}; 
+        /**
+         * ボディのハンドラー (a)=>{} を定義する
+         */
+        this.drawer = (body)=>{console.log(body);}; 
+        /**
+         * フッターのハンドラー (a)=>{} を定義する
+         */
+        this.drawer = (foot)=>{console.log(foot);}; 
     }
 
     /**
@@ -63,6 +71,15 @@ class EnumItems{
     draw(){
         this.parent.innerHTML = "";
         this.parent.classList.add("--enum-items");
+        // head
+        const head = document.createElement("div");
+        head.classList.add("--item-head");
+        if(typeof(this.header) == "function"){
+            this.header(head);
+        }
+        this.parent.appendChild(head);
+
+        // body
         for(const item of this.items){
             const frame = document.createElement("div");
             frame.classList.add("--item-frame");
@@ -82,9 +99,16 @@ class EnumItems{
             if(typeof(this.drawer) == "function"){
                 this.drawer(frame);
             }
-
             this.parent.appendChild(frame);
         }
+
+        // foot
+        const foot = document.createElement("div");
+        foot.classList.add("--item-foot");
+        if(typeof(this.footer) == "function"){
+            this.footer(foot);
+        }
+        this.parent.appendChild(foot);
         return this.parent;
     }
 }

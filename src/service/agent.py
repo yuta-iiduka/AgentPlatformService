@@ -40,11 +40,10 @@ def mcp_ask(ask:str="1+1=?", id:str=None):
     web.socketio.emit("message",response,to=f"private-{current_user.id}")
     return response
 
-
 class Agent:
-    def __init__(self, ask:str="1+1=?", id:str=None, model="gpt-oss:latest"): 
-        self.ask = ask
+    def __init__(self, messages:list=[], id:str=None, model="gpt-oss:latest"): 
         self.task, self.id, self.messages = self.init_task(id)
+        self.messages = messages
         self.model = model
 
     @web.context
@@ -72,7 +71,6 @@ class Agent:
         mcpc = MCPClient(model=self.model,elicitation=elicitation_manager)
         mcpc.config = mcp_list        # MCPサーバのリストを登録
         mcpc.messages = self.messages # 会話履歴を登録
-        mcpc.ask(self.ask)            # 質問を登録
         return mcpc.run()
 
     @web.context

@@ -77,7 +77,65 @@ class Models():
 
     def types(self, model):
         return {col.name: col.type.__str__() for col in model.__table__.columns}
-    
+
+class CRUD():
+    def __init__(self,model):
+        self.model = model
+
+    def create(self,data) -> object | None:
+        obj = None
+        try:
+            obj = self.model.__class__()
+            db.session.add(obj)
+            db.session.flush()
+        except Exception as e:
+            print(e)
+        return obj
+
+    def index(self, option) -> list:
+        obj = []
+        try:
+            obj = self.model.__class__.query.filter_by(**option).all()
+        except Exception as e:
+            print(e)
+        return obj
+
+    def read(self, option) -> object | None:
+        obj = None
+        try:
+            obj = self.model.__class__.query.filter_by(**option).first()
+        except Exception as e:
+            print(e)
+        return obj
+
+    def update(self, data) -> object | None:
+        obj = None
+        try:
+            id = data.get("id")
+            if id:
+                obj = self.model.__class__().query.filter_by(id=id).first()
+                for k,v in data.items():
+                    if k != "id" and not k.startswith("_"):
+                        setattr(obj,k,v)
+                db.session.add(obj)
+                db.session.flush()
+        except Exception as e:
+            print(e)
+        return obj
+
+    def delete(self, data) -> bool:
+        obj = None
+        result = True
+        try:
+            id = data.get("id")
+            if id:
+                obj = self.model.__class__().query.filter_by(id=id).first()
+                db.session.delete(obj)
+                obj = None
+        except Exception as e:
+            print(e)
+            result = False
+        return result
 
 class BaseColumn(object):
     id         = db.Column(db.Integer,  primary_key=True)
@@ -218,3 +276,6 @@ class Chat(db.Model, BaseColumn):
     messages   = db.Column(JsonText(), nullable=False)
     name       = db.Column(db.String(256), default="")
 
+
+if __name__ =="__main__":
+    print(CRUD.MODE.CREATE.value)
