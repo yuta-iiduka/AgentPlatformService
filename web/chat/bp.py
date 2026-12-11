@@ -55,7 +55,18 @@ def title():
 @bp.route("index", methods=["GET"])
 @login_required
 def index():
-    return jsonify(Chat.to_dict_list(Chat.query.filter_by(user_id=current_user.id).all()))
+    lst = Chat.to_dict_list(Chat.query.filter_by(user_id=current_user.id).all())
+    return jsonify([{k:v for k,v in d.items() if k !="messages"} for d in lst])
+
+@bp.route("search", methods=["POST"])
+@login_required
+def search():
+    data = request.get_json()
+    words = data.get("words","").replace("　"," ").split(" ")
+    print(words)
+    lst = Chat.query.filter_by(user_id=current_user.id).all()
+    target = Chat.to_dict_list([c for c in lst if any([w for w in words if w in (c.name or "")]) or any([w for w in words if w in (json.dumps(c.messages) or "")])])
+    return jsonify([{k:v for k,v in d.items() if k !="messages"} for d in target])
 
 @bp.route("history/<chat_id>", methods=["GET"])
 @login_required
@@ -69,9 +80,11 @@ def read(chat_id):
 
 @bp.route("update", methods=["POST"])
 @login_required
+@transaction
 def update():
     data = request.get_json()
     id   = data.get("id",None)
+    obj  = None
     try:
         obj = Chat.query.filter_by(id=id,user_id=current_user.id).first()
         if obj:
@@ -79,13 +92,10 @@ def update():
                 if k != "id" and not k.startswith("_"):
                     setattr(obj,k,v)
             db.session.add(obj)
-            message = {"message":"更新が成功しました。"}
-        else:
-            message = {"message":"更新が失敗しました。"}
+            db.session.flush()
     except Exception as e:
         print(e)
-        message = {"message":"更新が失敗しました。"}
-    return jsonify(message)
+    return jsonify(obj.to_dict() if obj else {})
 
 @bp.route("delete", methods=["POST"])
 @login_required
@@ -94,13 +104,13 @@ def delete():
     data = request.get_json()
     id = data.get("id",None)
     try:
-        ch = Chat.query.filter_by(id=id,user_id=current_user.id).first()
-        if ch:
-            db.session.delete(ch)
-            message = {"message":"削除が成功しました。"}
+        task = Chat.query.filter_by(id=id,user_id=current_user.id).first()
+        if task:
+            db.session.delete(task)
+            message = {"message":"削除が成功しました。","result":True}
         else:
-            message = {"message":"削除が失敗しました。"}
+            message = {"message":"削除が失敗しました。","result":False}
     except Exception as e:
         print(e)
-        message = {"message":"削除が失敗しました。"}
+        message = {"message":"削除が失敗しました。","result":False}
     return jsonify(message)

@@ -1,6 +1,7 @@
 textarea{
     background-color: #002828 !important;
     color: orange !important;
+    resize: none !important;
 }
 
 
@@ -173,7 +174,7 @@ div[data-role=user]{
 
 div[data-role=assistant], div[data-role=agent]{
     display: flex;
-    background-color: rgb(32, 44, 71);
+    background-color: #202c47;
     border-radius: 3px;
     border: 1px solid grey;
     color:grey;
@@ -181,4 +182,27 @@ div[data-role=assistant], div[data-role=agent]{
 
 div[data-role=tool], div[data-role=system]{
     display: none;
+}
+
+.result-form{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    height: calc(100% - 16px);
+    width: calc(100% - 16px);
+    padding: 8px;
+    overflow: auto;
+}
+
+.search-result{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    border: 1px solid grey;
+    border-radius: 3px;
+    height: 24px;
+    width: calc(100% - 10px);
+    padding: 2px;
+    margin: 2px;
 }

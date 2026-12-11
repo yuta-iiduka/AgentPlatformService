@@ -48,7 +48,18 @@ def title():
 @bp.route("index", methods=["GET"])
 @login_required
 def index():
-    return jsonify(Task.to_dict_list(Task.query.filter_by(user_id=current_user.id).all()))
+    lst = Task.to_dict_list(Task.query.filter_by(user_id=current_user.id).all())
+    return jsonify([{k:v for k,v in d.items() if k !="messages"} for d in lst])
+
+@bp.route("search", methods=["POST"])
+@login_required
+def search():
+    data = request.get_json()
+    words = data.get("words","").replace("　"," ").split(" ")
+    print(words)
+    lst = Task.query.filter_by(user_id=current_user.id).all()
+    target = Task.to_dict_list([c for c in lst if any([w for w in words if w in (c.name or "")]) or any([w for w in words if w in (json.dumps(c.messages) or "")])])
+    return jsonify([{k:v for k,v in d.items() if k !="messages"} for d in target])
 
 @bp.route("history/<task_id>", methods=["GET"])
 @login_required

@@ -10,7 +10,7 @@ class Modal{
     static cnt = 0;
     static zIndex = 1; //各画面で利用するzIndexのうち、Modalを表示するための最小のzIndexを設定する
 
-    static SIZE = {LARGE:"large",MIDDLE:"middle",SMALL:"small",XSMALL:"x-small",CONTEXT:"context-size"};
+    static SIZE = {LARGE:"large",MIDDLE:"middle",SMALL:"small",XSMALL:"x-small",XXSMALL:"xx-small",CONTEXT:"context-size"};
     static BTN = {YES:"OK",NO:"キャンセル"}
     static active_modal = null; // 表示・非表示を切り替えた後、最終的に表示されているModalが格納される ※特定のモーダルを取得する場合は、変数に格納しておくか、Modal.listからindexを指定して取得する
 
@@ -708,6 +708,42 @@ class ConfirmModal extends Modal{
     set_event(func=function(result){console.log(result)}){
         if(typeof(func) !== "function"){return this;}
         this.event = func;
+        return this;
+    }
+}
+
+class InputModal extends Modal{
+    constructor(size=Modal.SIZE.MIDDLE){
+        super(size);
+        this.form = document.createElement("div");
+        this.form.classList.add("--modal_form");
+        this.body.appendChild(this.form);
+        this.set_yes_button(()=>{},"OK");
+        this.set_no_button(()=>{},"キャンセル");
+    }
+
+    input(label="input",name="input"){
+        const lbl = document.createElement("label");
+        lbl.classList.add("label");
+        lbl.textContent = label;
+        const input = document.createElement("input");
+        input.name = name;
+        input.placeholder = `${label}を入力`;
+        input.classList.add("input");
+        this.form.appendChild(lbl);
+        this.form.appendChild(input);
+        return this;
+    }
+
+    textarea(label="textarea",name="text"){
+        const lbl = document.createElement("label");
+        lbl.classList.add("label");
+        lbl.textContent = label;
+        const textarea = document.createElement("textarea");
+        textarea.name = name;
+        textarea.classList.add("textarea");
+        this.form.appendChild(lbl);
+        this.form.appendChild(textarea);
         return this;
     }
 }

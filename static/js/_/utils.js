@@ -23,7 +23,7 @@ class EnumItems{
         /**
          * フッターのハンドラー (a)=>{} を定義する
          */
-        this.drawer = (foot)=>{console.log(foot);}; 
+        this.footer = (foot)=>{console.log(foot);}; 
     }
 
     /**
