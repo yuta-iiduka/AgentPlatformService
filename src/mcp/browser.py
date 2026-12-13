@@ -483,11 +483,6 @@ async def browser_get_elements(selector: str, limit: int = 100):
         })
     return result
 
-
-# =========================================================
-# Element Operations
-# =========================================================
-
 @mcp.instance.tool
 async def browser_click(selector: str, timeout: int = 30000):
     """要素をクリックする。待機30秒は30000msで指定する。

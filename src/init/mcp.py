@@ -212,7 +212,7 @@ class MCPClient:
                     "function": {
                         "name"        : tool.name,
                         "description" : tool.description or "",
-                        "parameters"  : tool.input_schema
+                        "parameters"  : tool.input_schema,
                     }
                 })
                 print("tool",tool.name)
