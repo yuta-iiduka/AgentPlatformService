@@ -2,6 +2,7 @@
 """
 
 # 標準ライブラリ
+import os, signal
 
 # 外部ライブラリ
 from flask          import Blueprint, render_template, jsonify, request, session, flash, redirect, url_for
@@ -74,9 +75,27 @@ def create_celery():
     web.load_source("src")
     return web
 
-if __name__ == "__main__":
+def start():
     # ロゴの表示
     Logo.big("Agent Platform")    
-    print(settings,constant,messages)
+    # PIDの登録
+    pid = TextData(settings.pid_file_path,first_read=False)
+    pid.data = str(os.getpid())
+    pid.write()
     ws = create_web()
     ws.socketio.run(ws.app, settings.web.host, settings.web.port)
+
+def stop():
+    # ロゴの表示
+    Logo.big("See you next time.")
+    # PIDからプロセスをキル
+    pid = TextData(settings.pid_file_path,first_read=True)
+    if pid.data is not None:
+        os.kill(int(pid.data), signal.SIGTERM)
+        pid.delete()
+
+if __name__ == "__main__":
+    print(settings,constant,messages)
+    start()
+    # ws = create_web()
+    # ws.socketio.run(ws.app, settings.web.host, settings.web.port)

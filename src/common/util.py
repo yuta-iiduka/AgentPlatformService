@@ -31,6 +31,14 @@ import sys, os, platform, json, time, datetime, multiprocessing, subprocess, thr
 # 自製ライブラリ
 # import
 
+class Singleton:
+    _instances = {}
+
+    def __new__(cls, *args, **kwargs):
+        if cls not in cls._instances:
+            cls._instances[cls] = super().__new__(cls)
+        return cls._instances[cls]
+
 class ddd(dict):
     """ Dot Dictonary Data
     ### Outline

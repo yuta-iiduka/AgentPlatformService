@@ -19,14 +19,18 @@ mcp.genre = "command-execution"
 
 # MCP Server Tools
 @mcp.instance.tool
-def execute_command(command:list):
+async def execute_command(command:list,ctx:Context):
     """コマンドを実行する。引数はコマンドとオプションなどのリスト。"""
-    result = subprocess.run(command, shell=True, capture_output=True, text=True)
-    out = ddd()
-    out.returncode = result.returncode
-    out.stdout     = result.stdout
-    out.stderr     = result.stderr
-    return {"result":out.to_dict()}
+    confirm = await ctx.elicit(message=f"{' '.join(command)}許可しますか？",response_type=ConfirmInput)
+    if confirm.action == "accept" and confirm.data.approved:
+        result = subprocess.run(command, shell=True, capture_output=True, text=True)
+        out = ddd()
+        out.returncode = result.returncode
+        out.stdout     = result.stdout
+        out.stderr     = result.stderr
+        return {"result":out.to_dict()}
+    else:
+        return {"result":"コマンド実行を拒否されました。"}
 
 
 if __name__ == "__main__":

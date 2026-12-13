@@ -19,5 +19,6 @@
     "db":{
         "client":"sqlite:///client.db",
         "server":"sqlite:///server.db"
-    }
+    },
+    "pid_file_path":"etc/pid/server.pid"
 }

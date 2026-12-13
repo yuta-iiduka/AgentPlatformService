@@ -410,3 +410,60 @@
     width: 100%;
     padding: 8px;
 }
+
+
+/* Toggle.js */
+.--toggle-frame{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: calc(24px - 2px);
+    width: calc(48px - 2px);
+    /* border:1px solid white; */
+    padding:4px;
+}
+.--toggle-on{
+    cursor: pointer;
+    display: none;
+    height: calc(24px - 2px);
+    width: calc(48px - 2px);
+    border:1px solid #4b887b;
+    border-radius: 3px;
+    background-color: #bfdf8f;
+    color: #4b887b;
+    font-size: x-small;
+}
+.--toggle-on.active{
+    display: block;
+}
+.--toggle-on:hover{
+    border:1px solid white;
+}
+
+.--toggle-off{
+    cursor: pointer;
+    display: none;
+    height: calc(24px - 2px);
+    width: calc(48px - 2px);
+    border:1px solid #953b3b;
+    border-radius: 3px;
+    background-color: lightcoral;
+    color: #953b3b;
+    font-size: x-small;
+}
+.--toggle-off.active{
+    display: block;
+}
+
+.--toggle-off:hover{
+    border:1px solid white;
+}
+
+.--toggle-color.off{
+    color:#953b3b
+}
+
+.--toggle-color.on{
+    color:#bfdf8f
+}

@@ -158,7 +158,8 @@ textarea{
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    height: 24px;
+    /* height: 24px; */
+    height: 0px;
     width: 100%;
 }
 

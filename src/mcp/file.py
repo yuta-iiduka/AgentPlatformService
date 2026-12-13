@@ -15,7 +15,7 @@ mcp.genre = "file-manager"
 
 # MCP Server Tools
 iob = IOBuilder()
-root = "work/"
+root = ".work/"
 
 @mcp.instance.tool
 def create(file_path:str) -> dict:

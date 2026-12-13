@@ -1,6 +1,7 @@
 """
 MCP生成MCPサーバ
-# ユーザに許可を求める際には
+# ユーザに許可を求める際にはのように実装する
+@mcp.instance.tool
 def hoge(ctx:Context):
     result = await ctx.elicit(message=f"許可しますか？",response_type=ConfirmInput)
     if result.action == "accept" and result.data.approved:

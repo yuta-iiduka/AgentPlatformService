@@ -1,5 +1,5 @@
 # 標準ライブラリ
-import os, importlib, asyncio, uuid
+import os, signal, importlib, asyncio, uuid
 
 # 外部ライブラリ
 from fastmcp import FastMCP, Client, Context
@@ -75,9 +75,9 @@ class MCPServer:
 
     cnt = 0
     default = ddd({"port":60000,"host":"127.0.0.1"})
+    list = {}
     
-
-    def __init__(self, outline:str="MCP", transport:str="streamable-http", host:str="127.0.0.1", port:int=None):
+    def __init__(self, outline:str="MCP", transport:str="streamable-http", host:str="127.0.0.1", port:int=None, public:bool=True):
         self.id        = MCPServer.cnt
         self.transport = transport
         self.host      = host
@@ -85,22 +85,39 @@ class MCPServer:
         self.outline   = outline
         self.instance  = FastMCP(outline)
         self.genre     = "mcp-server"
-        self.pid_file  = TextData(f"etc/pid/mcp{self.id}.pid",first_read=False)
+        self.pid_file  = TextData(f"etc/pid/mcp{self.id}.pid",first_read=True)
+        self.is_public = public
 
         MCPServer.cnt += 1
 
     def run(self):
-        self.pid_file.data = str(os.getpid())
-        self.pid_file.write()
-        self.instance.run(
-            transport=self.transport,
-            host=self.host,
-            port=self.port
-        )
+        if not self.host in ["localhost","127.0.0.1"]:
+            return False
+        try:
+            self.pid_file.data = str(os.getpid())
+            self.pid_file.write()
+            self.instance.run(
+                transport=self.transport,
+                host="0.0.0.0" if self.is_public else self.host,
+                port=self.port
+            )
+            return True
+        except Exception as e:
+            print(e)
+            return False
 
-    def stop(self):
-        os.kill(int(self.pid_file.data))
-        self.pid_file.delete()
+
+    def end(self):
+        if not self.host in ["localhost","127.0.0.1","0.0.0.0"]:
+                    return False
+        try:
+            self.pid_file.read()
+            self.pid_file.delete()
+            os.kill(int(self.pid_file.data), signal.SIGTERM)
+            return True
+        except Exception as e:
+            print(e)
+            return False
 
     @classmethod
     def load(cls, mcp_dir_path:str="src/mcp"):
@@ -120,13 +137,50 @@ class MCPServer:
         conf = ddd({"mcpServers":{}})
         for id, mcp in servers.items():
             conf.mcpServers[mcp.genre] = {"url":f"http://{mcp.host}:{mcp.port}/mcp"}
+        cls.list = conf
+        return conf.to_dict()
+
+    @classmethod
+    def other(cls, mcpServers):
+        """
+        内部MCPサーバ以外の外部MCPサーバ情報を登録するメソッド
+        """
+        lst = ddd()
+        outer = ddd(mcpServers)
+        inner = ddd(cls.list)
+        if cls.list:
+            for k, v in inner.mcpServers.items():
+                lst[k] = v
+            for k, v in outer.mcpServers.items():
+                lst[k] = v 
+            cls.list = lst
+        else:
+            cls.list = mcpServers
+
+    @classmethod
+    def info(cls, mcp_dir_path:str="src/mcp", is_include_instance=False):
+        servers = cls.load(mcp_dir_path)
+        conf = ddd({"mcpServerList":[],"keys":["id","pid_file_path","pid","genre","url","outline"]})
+        for id, mcp in servers.items():
+            if not mcp.pid_file.read():
+                mcp.pid_file.data = None
+
+            conf.mcpServerList.append({
+                "id":id,
+                "pid_file_path":mcp.pid_file.file_path,
+                "pid":mcp.pid_file.data,
+                "genre": mcp.genre,
+                "url":f"http://{mcp.host}:{mcp.port}/mcp",
+                "outline": mcp.outline,
+                "instance": mcp if is_include_instance else None,
+            })
 
         return conf.to_dict()
 
 class MCPClient:
 
     OLLAMA_HOST = "http://127.0.0.1:11434"
-    RETRY       = 30
+    RETRY       = 200
 
     def __init__(self, mcp_url:str="http://127.0.0.1:60000/mcp", model="qwen3:8b", elicitation=None): #"gpt-oss:latest"
         self.url      = mcp_url
@@ -224,6 +278,46 @@ class MCPClient:
 
             self.result = messages
         return self.result
+
+
+class MCPManager(Singleton):
+
+    def __init__(self):
+        self.info = ddd(MCPServer.info(is_include_instance=True))
+
+    def start(self,id:int=0):
+        result = True
+        target = next(filter(lambda mcp: mcp["id"] == id, self.info.mcpServerList),None)
+        genre  = target.get("genre",None)
+        print("[MCP]", "start", genre)
+        try:
+            cmd = [
+                sys.executable,"-m","src.init.mcp",
+                "--mode", "server",
+                "--genre", genre,
+            ]
+            p = subprocess.Popen(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception as e:
+            print(e)
+            result = False
+        return result
+
+    def stop(self,id:int=0):
+        result = False
+        target = next(filter(lambda mcp: mcp["id"] == id, self.info.mcpServerList),None)
+        genre  = target.get("genre",None)
+        print("[MCP]", "stop", genre)
+        for mcp in self.info.mcpServerList:
+            if mcp.get("genre",None) == genre:
+                mcp.instance.end()
+                mcp.pid = None
+                result = True
+                break
+        return result
 
 def question(ask:str="何ができますか?"):
     conf = MCPServer.config()["mcpServers"]

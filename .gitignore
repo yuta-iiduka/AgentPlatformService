@@ -68,3 +68,4 @@ migrations/
 assets/lib
 # assets/wheel
 __trashbox__
+etc/pid
