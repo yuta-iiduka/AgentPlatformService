@@ -66,6 +66,13 @@ class Modal{
         Modal.cnt++;
     }
 
+    delete(){
+        this.dom.innerHTML = "";
+        this.dom.remove();
+        Modal.list = Modal.list.filter(m=>m!==this);
+        return this;
+    }
+
     create(){
         const self = this;
         // ---Modalの基盤
@@ -224,6 +231,55 @@ class Modal{
         });
 
         return this;
+    }
+
+    resizable(){
+        this.moving = false;
+
+        this.resizer = document.createElement("div");
+        this.frame.appendChild(this.resizer);
+        // this.resizer.display = "inline-block";
+        this.resizer.opacity = 50;
+        this.resizer.style.cursor = "nwse-resize";
+        this.resizer.style.position = "fixed";
+        this.resizer.style.height = "16px";
+        this.resizer.style.width  = "16px";
+        this.resizer.textContent = "";
+        const set_resizer = ()=>{
+            // モーダル右下にリサイズ用のDOMを配置
+            const css = getComputedStyle(this.frame);
+            this.resizer.style.left = `${parseFloat(css.left) + parseFloat(css.width) - 16}px`;
+            this.resizer.style.top  = `${parseFloat(css.top)  + parseFloat(css.height) - 16}px`;
+        }
+
+        set_resizer();
+
+        window.addEventListener("resize",(e)=>{
+            set_resizer();
+        });
+
+        this.resizer.addEventListener("mousedown",(e)=>{
+            this.resizing = true;
+        });
+
+        document.addEventListener("mousemove",(e)=>{
+            if(this.moving){
+                set_resizer();
+            }
+            if(this.resizing){
+                window.getSelection().removeAllRanges();
+                const [rect] = this.frame.getClientRects();
+                this.frame.style.width  = `${e.clientX - rect.left}px`;
+                this.frame.style.height = `${e.clientY - rect.top}px`;
+                set_resizer();
+            }
+        });
+
+        document.addEventListener("mouseup",(e)=>{
+            this.resizing = false;
+        });
+
+        return this.resizer;
     }
 
     /**
@@ -749,6 +805,21 @@ class InputModal extends Modal{
 }
 
 class Modaless extends Modal{
+
+    static reset_position(){
+        for(const m of Modal.list){
+            if( m instanceof Modaless){
+                m.reset_position();
+            }
+        }
+    }
+
+    static enable_reset_position(){
+        window.addEventListener("resize",()=>{
+            Modaless.reset_position();
+        });
+    }
+
     constructor(size=Modal.SIZE.MIDDLE){
         super(size);
         this.pickable();

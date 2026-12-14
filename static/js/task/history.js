@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
 
     ws.on("elicitation_request", async (data)=>{
         console.log(data);
-        confirm_modal.show(data.messages);
+        confirm_modal.show(data.message);
         await confirm_modal.confirm();
         const approved = confirm_modal.result;
         console.log("approved",approved);

@@ -58,7 +58,7 @@ def search():
     words = data.get("words","").replace("　"," ").split(" ")
     print(words)
     lst = Task.query.filter_by(user_id=current_user.id).all()
-    target = Task.to_dict_list([c for c in lst if any([w for w in words if w in (c.name or "")]) or any([w for w in words if w in (json.dumps(c.messages) or "")])])
+    target = Task.to_dict_list([c for c in lst if any([w for w in words if w in (c.name or "")]) or any([w for w in words if w in (json.dumps(c.messages,ensure_ascii=False) or "")])])
     return jsonify([{k:v for k,v in d.items() if k !="messages"} for d in target])
 
 @bp.route("history/<task_id>", methods=["GET"])
