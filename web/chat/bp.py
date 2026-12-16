@@ -18,7 +18,7 @@ def stream():
     print(data)
     messages = data.get("messages", [])
     id       = data.get("id", None)
-    if id:
+    if id is None:
         messages.append({"role":"system","content":"日本語で回答してください。"})
     client = OllamaChat(model="qwen3:8b")
     client.finish = client.save
@@ -38,8 +38,7 @@ def title():
     data = request.get_json()
     messages = data.get("messages", [])
     id       = data.get("id", None)
-    if id:
-        messages.append({"role":"system","content":"日本語で回答してください。"})
+    messages.append({"role":"system","content":"日本語で回答してください。"})
     ch = Chat.query.filter_by(id=id,user_id=current_user.id).first()
     client = OllamaChat(model="qwen3:8b")
     messages.append({"role":"user","content":"これまでの会話を要約し、必ず２０文字以内のタイトルだけを回答してください。"})

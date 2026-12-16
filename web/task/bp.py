@@ -18,6 +18,8 @@ def create():
     data = request.get_json()
     id   = data.get("id",None)
     messages  = data.get("messages",None)
+    if id is None and messages:
+        messages.append({"role":"system","content":"日本語で回答してください。"})
     if messages:
         agent = Agent(messages=messages,id=id,model="qwen3:8b")
         return jsonify(agent.run(elicitation_manager=elicitation_manager))
@@ -31,8 +33,6 @@ def title():
     data = request.get_json()
     messages = data.get("messages", [])
     id       = data.get("id", None)
-    if id:
-        messages.append({"role":"system","content":"日本語で回答してください。"})
     task = Task.query.filter_by(id=id,user_id=current_user.id).first()
     client = OllamaChat(model="qwen3:8b")
     messages.append({"role":"user","content":"これまでの会話を要約し、必ず２０文字以内のタイトルだけを回答してください。"})

@@ -141,43 +141,6 @@ textarea{
     border-radius: 3px;
     border: 1px solid grey;
 }
-.chat-history{
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.chat-message{
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    font-size: x-small;
-}
-.chat-role{
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
-    /* height: 24px; */
-    height: 0px;
-    width: 100%;
-}
-
-div[data-role=assistant], div[data-role=agent]{
-    display: flex;
-    background-color: #202c47;
-    border-radius: 3px;
-    border: 1px solid grey;
-    color:grey;
-}
-
-div[data-role=user], div[data-role=system]{
-    display: flex;
-    background-color: #3ebe7c;
-    border-radius: 3px;
-    border: 1px solid white;
-    color:white;
-}
 
 .result-form{
     display: flex;

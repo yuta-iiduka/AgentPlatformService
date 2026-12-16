@@ -44,14 +44,17 @@ result_modal.body.appendChild(result_modal.index);
 
 document.addEventListener("DOMContentLoaded", async ()=>{
     // WSのinfoイベントハンドラーを定義
-    ws.info = (data)=>{
+    ws.info = async (data)=>{
         if(data?.current_chat_id){
             console.log("current_stream",data);
             submit.dataset.id = data.current_chat_id;
+            const chat = await rd.fetchPOST(url_for("chat.title"),{id:submit.dataset.id,messages:ch.messages});
+            ei.insert([chat]);
+            ei.draw();
         }
     }
     // ストリーミングで取得したデータのイベントハンドラーを定義
-    rd.streamer    = (data)=>{
+    rd.streamer = (data)=>{
         ch.current_frame.innerHTML = ch.sanitize(data);
     };
 
@@ -61,15 +64,12 @@ document.addEventListener("DOMContentLoaded", async ()=>{
         submit.classList.add("is-loading");
         console.log(q);
         ch.append(ch.ROLE.USER, q);
+        question.value = "";
+        const stream = rd.fetchPOST(url_for("chat.stream"),{id:submit.dataset.id,messages:ch.messages});
         const target = ch.append(ch.ROLE.AGENT, "");
         ch.draw();
-        question.value = "";
-        const response = await rd.fetchPOST(url_for("chat.stream"),{id:submit.dataset.id,messages:ch.messages});
-        target.content = response;
+        stream.then((response)=>{target.content = response;})
         submit.classList.remove("is-loading");
-        const chat     = await rd.fetchPOST(url_for("chat.title"),{id:submit.dataset.id,messages:ch.messages});
-        ei.insert([chat]);
-        ei.draw();
     });
 
     // ハンバーガーメニューの初期化

@@ -74,15 +74,14 @@ document.addEventListener("DOMContentLoaded", async ()=>{
         submit.classList.add("is-loading");
         console.log(q);
         ch.append(ch.ROLE.USER, q);
-        ch.append(ch.ROLE.AGENT, "");
-        ch.draw();
         question.value = "";
         try{
             const response = await rd.fetchPOST(url_for("task.create"),{id:submit.dataset.id,messages:ch.messages});
             console.log(response);
             ch.messages = response.messages;
             ch.draw();
-            const task = await rd.fetchPOST(url_for("task.title"),{id:submit.dataset.id,messages:ch.messages})
+            const task = await rd.fetchPOST(url_for("task.title"),{id:response.id,messages:ch.messages});
+            submit.dataset.id = response.id;
             ei.insert([task]);
             ei.draw();
         }catch(e){

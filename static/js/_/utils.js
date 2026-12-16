@@ -271,3 +271,128 @@ class Toggle{
         }
     }
 }
+
+class Binary{
+
+    static icon = {
+        image:"/static/img/_/image.svg",
+        file:"/static/img/_/file.svg",
+        delete:"/static/img/_/trash.svg",
+        download:"/static/img/_/download.svg",
+    };
+
+    static async meta(file){
+        return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            // data:image/png;base64, の部分を除去
+            reader.onload = () => {
+                resolve({
+                    filename: file.name,
+                    mime_type: file.type || "application/octet-stream",
+                    size: file.size,
+                    last_modified: file.lastModified,
+                    base64: reader.result.split(",")[1]
+                });
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    static async to_base64(file){
+        return await this.meta(file)?.base64;
+    }
+
+    static async to_base64_list(files){
+        return await Promise.all(Array.from(files).map(file => this.to_base64(file)));
+    }
+
+    static from_base64(base64, mimeType="application/octet-stream") {
+        // Base64をバイナリ文字列に変換
+        const binary = atob(base64);
+        // Uint8Arrayに変換
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        // Blobを生成
+        const blob = new Blob([bytes], {type: mimeType});
+        return blob;
+    }
+
+    static download(blob, filename="file"){
+        // ダウンロード用URLを生成
+        const url = URL.createObjectURL(blob);
+        // aタグを作成してダウンロード
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // URLを解放
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    constructor(files,mime_type="image"){
+        this.files = {};
+        for(const f of files){
+            this.files[f.name] = f;
+        }
+        
+        this.mime_type = mime_type;
+        this.meta();
+        this.view = document.createElement("div");
+        this.view.classList.add("--binary-view");
+        this.event = {delete:null,download:null}
+    }
+
+    async meta(){
+        this.data = await Binary.meta(this.files);
+        return this.data;
+    }
+
+    async delete(filename){
+        delete this.files[filename];
+        delete this.data;
+        await this.meta();
+    }
+
+    draw(){
+        this.view.innerHTML = "";
+        for(const filename of Object.keys(this.files)){
+            const frame = document.createElement("div");
+            frame.classList.add("--binary-frame");
+            frame.dataset.filename = filename;
+            const icon = document.createElement("img");
+            icon.classList.add("--binary-icon");
+            icon.src = Binary.icon[this.mime_type];
+            const title = document.createElement("div");
+            title.classList.add("--binary-title");
+            title.textContent = filename;
+            const delete_btn = document.createElement("img");
+            delete_btn.classList.add("--binary-delete");
+            delete_btn.src = Binary.icon.delete;
+            delete_btn.addEventListener("click",()=>{
+                this.delete(filename);
+                if(typeof(this.event.delete) == "function"){
+                    this.event.delete(filename);
+                }
+            });
+            const download_btn = document.createElement("img");
+            download_btn.classList.add("--binary-download");
+            download_btn.src = Binary.icon.download;
+            download_btn.addEventListener("click",()=>{
+                Binary.download(this.files[filename],filename);
+                if(typeof(this.event.download) == "function"){
+                    this.event.download(filename);
+                }
+            });
+            frame.appendChild(icon);
+            this.view.appendChild(frame);
+        }
+    }
+
+
+
+}
